@@ -43,6 +43,15 @@ export default function Home() {
 
       <ContinueCard />
 
+      <Link href="/lis" className="card flex items-center gap-4 p-4 no-underline hover:border-brand">
+        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-soft text-3xl" aria-hidden>🧠</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-lg font-extrabold leading-tight">Learning Intelligence</span>
+          <span className="block text-sm text-muted">Find your exact learning gaps, fix them with a rescue plan, and prove you have it.</span>
+        </span>
+        <Icon name="arrow" className="shrink-0" />
+      </Link>
+
       <section aria-labelledby="levels-h">
         <h2 id="levels-h" className="mb-2 text-lg font-bold">Choose your level</h2>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">

@@ -5,9 +5,13 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 let chromium;
 try {
-  ({ chromium } = require("playwright"));
+  ({ chromium } = require("playwright-core"));
 } catch {
-  ({ chromium } = require("../../deen-companion/node_modules/playwright"));
+  try {
+    ({ chromium } = require("playwright"));
+  } catch {
+    ({ chromium } = require("../../deen-companion/node_modules/playwright"));
+  }
 }
 const BASE = process.env.BASE || "http://localhost:3200";
 let pass = 0;

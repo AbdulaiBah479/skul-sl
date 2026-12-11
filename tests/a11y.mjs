@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 const load = (name) => {
   try { return require(name); } catch { return require("../../deen-companion/node_modules/" + name); }
 };
-const { chromium } = load("playwright");
+const { chromium } = (() => { try { return require("playwright-core"); } catch { return load("playwright"); } })();
 const axeSource = (() => {
   try { return require("fs").readFileSync(require.resolve("axe-core/axe.min.js"), "utf8"); }
   catch { return require("fs").readFileSync(require.resolve("../../deen-companion/node_modules/axe-core/axe.min.js"), "utf8"); }
@@ -18,6 +18,10 @@ const PAGES = [
   "/learn/primary/maths/place-value", "/learn/uni", "/practice", "/flashcards", "/tools", "/tools/wassce", "/tools/gpa", "/tools/target",
   "/tools/timer", "/tools/planner", "/tools/calculator", "/tutor", "/library", "/courses", "/explore", "/trivia", "/university", "/more",
   "/search?q=algebra", "/progress", "/install", "/about", "/credits", "/curriculum", "/offline",
+  // Learning Intelligence System
+  "/lis", "/lis/diagnostic", "/lis/profile", "/lis/map", "/lis/habits", "/lis/impact", "/lis/teacher", "/lis/parent", "/lis/about",
+  "/lis/practice/m-fractions", "/lis/rescue/m-fractions", "/lis/review/m-fractions", "/lis/track/early", "/lis/track/skills",
+  "/lis/track/habits/study-habits/active-recall", "/lis/track/early/early-numeracy/counting-to-20",
 ];
 
 let browser = await chromium.launch({ channel: "msedge", headless: true });
@@ -44,8 +48,9 @@ async function audit(p, scheme) {
   }
 }
 
+const LIST = process.env.ONLY === "lis" ? PAGES.filter((x) => x.startsWith("/lis")) : PAGES;
 for (const scheme of ["light", "dark"]) {
-  for (const p of PAGES) {
+  for (const p of LIST) {
     const violations = await audit(p, scheme);
     checks++;
     for (const v of violations) {

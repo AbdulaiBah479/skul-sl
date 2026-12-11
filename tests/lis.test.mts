@@ -1,0 +1,252 @@
+import assert from "node:assert/strict";
+import { OBJECTIVES, STAGES, TRACKS, allPrereqs, allTrackTopics, getObjective, stageIndex } from "../src/content/lis/index.ts";
+import { resolveTopic } from "../src/content/books.ts";
+import {
+  MASTERY, addResult, detectStruggles, diagnosticItems, dueReviews, emptyProfile, findRoot, finishTeaching, finishVerify,
+  freshItems, impactOf, masteryOf, openCaseFor, probesFor, recommend, recordReview, reviewItems, setRoot, startCase,
+  statusMap, summarise, verifyTargets, type LisProfile, type Result,
+} from "../src/lib/lis/engine.ts";
+import { decodeProfile, encodeProfile, sanitizeProfile } from "../src/lib/lis/share.ts";
+import { classReport } from "../src/lib/lis/classes.ts";
+
+let n = 0;
+const ok = (name: string, fn: () => void) => {
+  fn();
+  n++;
+  console.log("  ✓", name);
+};
+const R = (d: number, k: Result["k"], s: number, nn = 3): Result => ({ d, k, s, n: nn });
+const seeded = (seed = 7) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+ok("curriculum map: ids unique, prerequisites exist, no cycles, prerequisites are not from a later stage", () => {
+  const ids = new Set<string>();
+  for (const o of OBJECTIVES) {
+    assert.ok(!ids.has(o.id), "duplicate " + o.id);
+    ids.add(o.id);
+  }
+  for (const o of OBJECTIVES) {
+    for (const p of o.prereqs) {
+      const po = getObjective(p);
+      assert.ok(po, `${o.id} needs unknown ${p}`);
+      assert.equal(po!.subject, o.subject, `${o.id} crosses subjects to ${p}`);
+      assert.ok(stageIndex(po!.stage) <= stageIndex(o.stage), `${o.id} (${o.stage}) needs later-stage ${p}`);
+    }
+    assert.ok(!allPrereqs(o.id).includes(o.id), "cycle through " + o.id);
+  }
+  assert.ok(STAGES.every((s) => OBJECTIVES.some((o) => o.stage === s.id)), "every stage has objectives");
+});
+
+ok("every objective has teaching, a worked example and exactly six well-formed items", () => {
+  for (const o of OBJECTIVES) {
+    assert.ok(o.teach.length >= 3 && o.worked.steps.length >= 2 && o.can.length > 10, o.id);
+    assert.equal(o.items.length, 6, o.id + " must have 6 items");
+    const seen = new Set<string>();
+    for (const q of o.items) {
+      assert.ok(q.options.length >= 3 && q.options.length <= 5, o.id + ": " + q.q);
+      assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length, o.id + " answer index: " + q.q);
+      assert.equal(new Set(q.options.map((x) => x.trim())).size, q.options.length, o.id + " duplicate options: " + q.q);
+      assert.ok(q.why.length > 3, o.id + " missing why");
+      assert.ok(!seen.has(q.q), o.id + " repeated question: " + q.q);
+      seen.add(q.q);
+    }
+  }
+});
+
+ok("answer positions are spread (no objective is biased to one slot)", () => {
+  const counts = [0, 0, 0, 0, 0];
+  for (const o of OBJECTIVES) for (const q of o.items) counts[q.answer]++;
+  console.log("    answer slots:", counts.slice(0, 4).join(", "));
+  assert.ok(counts[0] > 10 && counts[1] > 10 && counts[2] > 10 && counts[3] > 10);
+});
+
+ok("linked Skul SL lessons exist", () => {
+  for (const o of OBJECTIVES) {
+    if (!o.lesson) continue;
+    const [l, sub, t] = o.lesson;
+    assert.ok(resolveTopic(l, sub, t), `${o.id} links to missing ${o.lesson.join("/")}`);
+  }
+});
+
+ok("diagnostic and fresh pools never share a question; shuffling keeps the right answer right", () => {
+  const rng = seeded(3);
+  for (const o of OBJECTIVES) {
+    const d = diagnosticItems(o.id, rng).map((i) => i.q);
+    const f = freshItems(o.id, rng).map((i) => i.q);
+    assert.equal(d.length, 3);
+    assert.equal(f.length, 3);
+    assert.ok(d.every((x) => !f.includes(x)), o.id + " pools overlap");
+    for (const it of [...diagnosticItems(o.id, rng), ...freshItems(o.id, rng), ...reviewItems(o.id, rng)]) {
+      const orig = o.items.find((q) => q.q === it.q)!;
+      assert.equal(it.options[it.answer], orig.options[orig.answer], o.id + " shuffle broke the answer");
+    }
+  }
+});
+
+ok("mastery rules", () => {
+  assert.equal(masteryOf(undefined), "unknown");
+  assert.equal(masteryOf([R(1, "diag", 3)]), "mastered");
+  assert.equal(masteryOf([R(1, "diag", 2)]), "mastered"); // 2/3 is the line
+  assert.equal(masteryOf([R(1, "diag", 1)]), "struggling"); // clear gap on the only attempt
+  assert.equal(masteryOf([R(1, "diag", 0)]), "struggling");
+  assert.equal(MASTERY, 2 / 3);
+  assert.equal(masteryOf([R(1, "diag", 2), R(2, "practice", 1)]), "developing"); // one slip after a pass
+  assert.equal(masteryOf([R(1, "diag", 1), R(2, "practice", 1)]), "struggling"); // repeated difficulty
+  assert.equal(masteryOf([R(1, "diag", 0), R(2, "practice", 1), R(3, "practice", 3)]), "developing"); // guided practice alone is not mastery after a struggle
+  assert.equal(masteryOf([R(1, "diag", 0), R(2, "practice", 1), R(3, "verify", 3)]), "mastered"); // independent check is
+});
+
+function profileWith(obj: Record<string, Result[]>): LisProfile {
+  return { ...emptyProfile(100), stage: "jss", obj };
+}
+
+ok("diagnosis probes unmastered prerequisites and finds the deepest failed one", () => {
+  const p = profileWith({ "m-equations": [R(100, "diag", 0), R(101, "practice", 1)], "m-algebra-expr": [R(100, "diag", 1)] });
+  const st = statusMap(p);
+  const probes = probesFor("m-equations", st);
+  assert.ok(probes.includes("m-algebra-expr") && probes.includes("m-negatives") && probes.length <= 5);
+  assert.ok(!probes.includes("m-equations"));
+  // algebra failed AND negatives failed: the deepest is negatives (algebra needs negatives)
+  assert.equal(findRoot("m-equations", { "m-algebra-expr": false, "m-negatives": false, "m-times": true }), "m-negatives");
+  // only algebra failed
+  assert.equal(findRoot("m-equations", { "m-algebra-expr": false, "m-negatives": true }), "m-algebra-expr");
+  // everything below passed: the gap is in the objective itself
+  assert.equal(findRoot("m-equations", { "m-algebra-expr": true, "m-negatives": true }), "m-equations");
+  // mastered prerequisites are skipped
+  const p2 = profileWith({ "m-algebra-expr": [R(100, "diag", 3)] });
+  assert.ok(!probesFor("m-equations", statusMap(p2)).includes("m-algebra-expr"));
+});
+
+ok("rescue protocol: detect → diagnose → teach → verify → resolve, with spaced reviews", () => {
+  let p = profileWith({ "m-fractions": [R(100, "diag", 0), R(101, "practice", 1)] });
+  assert.deepEqual(detectStruggles(p), ["m-fractions"]);
+  p = startCase(p, "m-fractions", 101);
+  assert.deepEqual(detectStruggles(p), [], "an open case is not detected twice");
+  assert.equal(openCaseFor(p, "m-fractions")!.phase, "diagnose");
+  p = setRoot(p, "m-fractions", "m-divide", 101);
+  assert.equal(openCaseFor(p, "m-fractions")!.phase, "teach");
+  assert.deepEqual(verifyTargets(openCaseFor(p, "m-fractions")!), ["m-divide", "m-fractions"]);
+  p = finishTeaching(p, "m-fractions", 101);
+  const c = openCaseFor(p, "m-fractions")!;
+  assert.equal(c.phase, "verify");
+  assert.equal(c.reviews.length, 6); // 2 targets x +1,+3,+7
+  assert.deepEqual(dueReviews(p, 101), []);
+  assert.equal(dueReviews(p, 102).length, 2);
+  p = finishVerify(p, "m-fractions", true, 101);
+  assert.equal(p.cases[0].phase, "resolved");
+  // a failed spaced review reopens the case
+  p = recordReview(p, "m-divide", false, 102);
+  assert.equal(p.cases[0].phase, "teach");
+  assert.ok(p.cases[0].note);
+});
+
+ok("rescue protocol escalates to the teacher after two failed verifications", () => {
+  let p = profileWith({ "e-tenses": [R(100, "diag", 0), R(101, "practice", 0)] });
+  p = startCase(p, "e-tenses", 101);
+  p = setRoot(p, "e-tenses", "e-tenses", 101);
+  p = finishTeaching(p, "e-tenses", 101);
+  p = finishVerify(p, "e-tenses", false, 102);
+  assert.equal(p.cases[0].phase, "teach");
+  assert.equal(p.cases[0].cycles, 1);
+  p = finishTeaching(p, "e-tenses", 102);
+  p = finishVerify(p, "e-tenses", false, 103);
+  assert.equal(p.cases[0].phase, "escalated");
+  assert.match(p.cases[0].note!, /teacher/i);
+  assert.equal(summarise(p).escalated, 1);
+  assert.equal(recommend(p, 103)[0].kind, "teacher");
+  assert.deepEqual(dueReviews(p, 200), [], "escalated cases do not nag with reviews");
+});
+
+ok("recommendations are explained and start with a baseline for a new learner", () => {
+  const fresh = emptyProfile(100);
+  const r = recommend(fresh, 100);
+  assert.equal(r[0].kind, "baseline");
+  assert.ok(r.every((x) => x.why.length > 10 && x.href.startsWith("/lis")));
+  const p = profileWith({ "m-count": [R(100, "diag", 3)], "m-addsub-small": [R(100, "diag", 3)] });
+  const next = recommend(p, 100).find((x) => x.kind === "next");
+  assert.ok(next && getObjective(next.obj!)!.prereqs.every((q) => statusMap(p)[q] === "mastered"), "next skill builds on mastered ones");
+});
+
+ok("impact indicators are measured from baseline and follow-up, and say nothing without data", () => {
+  assert.equal(impactOf(emptyProfile(100)).gain, null);
+  let p = emptyProfile(100);
+  p = addResult(p, "m-times", R(100, "diag", 1));
+  p = addResult(p, "m-times", R(110, "verify", 3));
+  p = addResult(p, "m-times", R(117, "review", 2));
+  p = addResult(p, "m-place", R(100, "diag", 2));
+  p = addResult(p, "m-place", R(110, "diag", 3));
+  const i = impactOf(p);
+  assert.equal(i.baselineN, 2);
+  assert.ok(Math.abs(i.gain! - 100 / 3) < 1e-9, 'gain ' + i.gain); // both skills improved by a third
+  assert.ok(i.retention !== null && Math.abs(i.retention - 2 / 3) < 1e-9);
+  assert.equal(i.reviewN, 1);
+  assert.equal(i.activeDays, 3);
+});
+
+ok("share codes round-trip, detect typos and reject junk", () => {
+  let p = profileWith({ "m-times": [R(100, "diag", 1), { d: 101, k: "verify", s: 3, n: 3, o: 1 }] });
+  p = { ...p, nick: "Star Fish", cls: "JSS3A", habits: { "100": ["recall", "plan"] } };
+  p = startCase(p, "m-times", 100);
+  const code = encodeProfile(p);
+  assert.match(code, /^LIS1\./);
+  const back = decodeProfile(code);
+  assert.ok(back.ok);
+  if (back.ok) {
+    assert.equal(back.profile.nick, "Star Fish");
+    assert.deepEqual(back.profile.obj["m-times"], p.obj["m-times"]);
+    assert.equal(back.profile.cases[0].obj, "m-times");
+    assert.deepEqual(back.profile.habits, p.habits);
+  }
+  const bad = code.slice(0, -3) + (code.endsWith("AAA") ? "BBB" : "AAA");
+  assert.equal(decodeProfile(bad).ok, false);
+  assert.equal(decodeProfile("hello").ok, false);
+  assert.equal(decodeProfile("LIS1.").ok, false);
+  assert.equal(decodeProfile(" " + code + " \n").ok, true, "surrounding whitespace is tolerated");
+});
+
+ok("sanitising drops unknown objectives, absurd numbers and long text", () => {
+  const dirty = sanitizeProfile({ v: 1, nick: "x".repeat(200), cls: "y".repeat(200), stage: "nope", created: 5, obj: { "m-times": [{ d: 5, k: "diag", s: 9, n: 3 }, { d: 5, k: "diag", s: 2, n: 3 }], "hack": [{ d: 1, k: "diag", s: 1, n: 1 }] }, cases: [{ obj: "zzz" }], habits: { "5": ["recall", "bogus"] }, days: [5, "x"] });
+  assert.ok(dirty);
+  assert.ok(dirty!.nick.length <= 24 && dirty!.cls.length <= 16);
+  assert.equal(dirty!.stage, "jss");
+  assert.equal(dirty!.obj["m-times"].length, 1);
+  assert.ok(!("hack" in dirty!.obj));
+  assert.equal(dirty!.cases.length, 0);
+  assert.deepEqual(dirty!.habits["5"], ["recall"]);
+  assert.equal(sanitizeProfile(null), null);
+});
+
+ok("class report: reteach flags, escalations first, and learners listed by need", () => {
+  const mk = (nick: string, obj: Record<string, Result[]>, extra: Partial<LisProfile> = {}): LisProfile => ({ ...emptyProfile(100), nick, cls: "A", stage: "jss", obj, ...extra });
+  const weak = (id: string) => ({ [id]: [R(100, "diag", 0)] });
+  let esc = mk("Ada", weak("m-fractions"));
+  esc = startCase(esc, "m-fractions", 100);
+  esc = { ...esc, cases: [{ ...esc.cases[0], phase: "escalated", cycles: 2, note: "x" }] };
+  const rep = classReport([esc, mk("Bo", weak("m-fractions")), mk("Cy", weak("m-fractions")), mk("Di", { "m-fractions": [R(100, "diag", 3)] })]);
+  assert.equal(rep.learners, 4);
+  const f = rep.objectives.find((o) => o.id === "m-fractions")!;
+  assert.equal(f.tested, 4);
+  assert.equal(f.notSecure, 3);
+  assert.equal(f.reteach, true);
+  assert.equal(rep.rows[0].nick, "Ada", "the escalated learner is listed first");
+  assert.equal(rep.rows[0].escalated.length, 1);
+  assert.equal(classReport([]).learners, 0);
+});
+
+ok("study tracks: ids unique and URL-safe, every topic has a lesson and 5 well-formed questions", () => {
+  const seen = new Set<string>();
+  for (const { key, topic } of allTrackTopics()) {
+    assert.match(key, /^lis-[a-z]+\/[a-z0-9-]+\/[a-z0-9-]+$/, key);
+    assert.ok(!seen.has(key), "duplicate " + key);
+    seen.add(key);
+    assert.ok(topic.lesson.length >= 5, key + " lesson too short");
+    assert.ok(topic.questions.length >= 5, key + " needs 5 questions");
+    for (const q of topic.questions) {
+      assert.ok(q.options.length >= 2 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length, key + ": " + q.q);
+      assert.equal(new Set(q.options).size, q.options.length, key + " duplicate options: " + q.q);
+      assert.ok(q.why.length > 3, key + " missing why");
+    }
+  }
+  assert.deepEqual(TRACKS.map((t) => t.id), ["early", "skills", "habits"]);
+});
+
+console.log(`${n} LIS checks passed`);
