@@ -160,3 +160,9 @@ export function removeFromClass(key: string) {
 export function clearClass() {
   cwrite([]);
 }
+
+/** Replace this device's profile and class list in one step (used by demo mode). */
+export function replaceAll(profile: LisProfile, list: LisProfile[]) {
+  write(profile);
+  cwrite(list);
+}

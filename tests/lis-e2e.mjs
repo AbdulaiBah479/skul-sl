@@ -279,6 +279,53 @@ const profile = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("s
   const about = await page.locator("main").innerText();
   ok(about.includes("Learning Rescue Protocol") && about.includes("No pass-rate or impact claim"), "about page carries the protocol and the no-claims statement");
   await ctx.close();
+
+  // demo mode, headteacher overview, report card, picture and matching practice
+  {
+    const { ctx: c2, page: q } = await mk();
+    await go(q, "/lis/demo");
+    await q.getByRole("button", { name: "Load the sample class" }).click();
+    await q.waitForURL(/\/lis$/);
+    ok(await q.getByText("Fatmata's plan").count() > 0, "demo mode loads a sample learner");
+    await go(q, "/lis/teacher");
+    ok(await q.getByText("Class summary").count() > 0, "the teacher dashboard shows the sample class");
+    await go(q, "/lis/head");
+    ok(await q.getByText("Class by class").count() > 0 && await q.getByRole("rowheader", { name: "JSS3B" }).count() > 0, "the headteacher overview lists both sample classes");
+    await go(q, "/lis/report");
+    ok(await q.getByText("Learning report: Fatmata").count() > 0, "the report card shows the learner's results");
+    await go(q, "/lis/visual");
+    await q.getByRole("button", { name: /Fractions on a bar/ }).click();
+    for (let k = 0; k < 3; k++) {
+      await q.getByRole("img", { name: /bar split into/ }).waitFor();
+      await q.getByRole("group", { name: "Answer choices" }).getByRole("button").first().click();
+      await q.getByRole("status").filter({ hasText: /Correct|Not quite/ }).waitFor();
+      await q.getByRole("button", { name: /Next question|Finish/ }).click();
+    }
+    await q.getByText(/You got/).waitFor();
+    ok(true, "a fraction-bar set runs to a score");
+    await q.getByRole("button", { name: "Choose another set" }).click();
+    await q.getByRole("button", { name: /Match: shapes, angles and units/ }).click();
+    const words = q.getByRole("group", { name: "Words" });
+    const partners = q.getByRole("group", { name: "Partners" });
+    for (const [a, b] of [["Triangle", "3 sides"], ["Square", "4 sides"], ["Pentagon", "5 sides"], ["Hexagon", "6 sides"]]) {
+      await words.getByRole("button", { name: new RegExp("^" + a) }).click();
+      await partners.getByRole("button", { name: b }).click();
+    }
+    await q.getByRole("button", { name: "Check my matches" }).click();
+    ok(await q.getByRole("status").filter({ hasText: "Correct." }).count() > 0, "a matching question marks correct pairs right");
+    await q.getByRole("button", { name: "Next question" }).click();
+    for (const [a, b] of [["Acute", "exactly 90°"], ["Right", "less than 90°"], ["Obtuse", "more than 90°"], ["Straight", "180°"]]) {
+      await words.getByRole("button", { name: new RegExp("^" + a) }).click();
+      await partners.getByRole("button", { name: b }).click();
+    }
+    await q.getByRole("button", { name: "Check my matches" }).click();
+    ok(await q.getByRole("status").filter({ hasText: "Not every pair was right" }).count() > 0, "a matching question with a wrong pair is marked wrong");
+    await go(q, "/lis/demo");
+    await q.getByRole("button", { name: "Turn demo mode off" }).click();
+    await go(q, "/lis/head");
+    ok(await q.getByText(/No learners yet/).count() > 0, "turning demo mode off clears the sample classes");
+    await c2.close();
+  }
 }
 
 await browser.close();

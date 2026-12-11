@@ -26,3 +26,6 @@ export const schoolStore = localStore<SchoolState>("skul-sl-lis-school-v1", empt
   const okA = (v: unknown) => Array.isArray(v) && v.every((a) => sanitizeAssignment(a) !== null);
   return okS(o.joined) && okS(o.mine) && okA(o.received) && okA(o.made);
 });
+
+/** True while the sample learner and classes are loaded, so the app can say so and offer a way out. */
+export const demoStore = localStore<boolean>("skul-sl-lis-demo-v1", false, (x): x is boolean => typeof x === "boolean");

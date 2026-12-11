@@ -50,10 +50,12 @@ export default function LisHome() {
       <div className="grid grid-cols-2 gap-2">
         <Link href="/lis/plan" className="btn btn-ghost no-underline">My study plan</Link>
         <Link href="/lis/mock" className="btn btn-ghost no-underline">Timed paper</Link>
+        <Link href="/lis/visual" className="btn btn-ghost no-underline">Picture practice</Link>
         <Link href="/lis/work" className="btn btn-ghost no-underline">My school work</Link>
         <Link href="/lis/school" className="btn btn-ghost no-underline">For schools</Link>
       </div>
       <Link href="/lis/profile" className="btn btn-ghost no-underline">My profile and sharing</Link>
+      <Link href="/lis/demo" className="text-center text-sm font-semibold">Try the demo with a sample class</Link>
     </section>
   );
 }

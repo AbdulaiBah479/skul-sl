@@ -2,8 +2,8 @@
 //  • /_next/static and icons: cache-first (they never change for a given URL)
 //  • pages: network-first, falling back to the last saved copy, then to /offline
 //  • never cached: /api/ (the AI tutor and anything personal)
-const CACHE = "skul-v5";
-const SHELL = ["/", "/offline", "/offline.html", "/learn", "/practice", "/tools", "/flashcards", "/library", "/explore", "/courses", "/more", "/lis", "/lis/diagnostic", "/lis/profile", "/lis/map", "/lis/habits", "/lis/plan", "/lis/mock", "/lis/work", "/lis/school", "/icon.svg"];
+const CACHE = "skul-v6";
+const SHELL = ["/", "/offline", "/offline.html", "/learn", "/practice", "/tools", "/flashcards", "/library", "/explore", "/courses", "/more", "/lis", "/lis/diagnostic", "/lis/profile", "/lis/map", "/lis/habits", "/lis/plan", "/lis/mock", "/lis/work", "/lis/school", "/lis/visual", "/lis/demo", "/lis/head", "/lis/report", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

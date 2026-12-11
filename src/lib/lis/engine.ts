@@ -101,11 +101,18 @@ export function addResult(p: LisProfile, objId: string, r: Result): LisProfile {
 }
 
 // ---------- items ----------
+/** An optional picture shown above a question. It is drawn in code (SVG), so it works offline and needs no image files. */
+export type Visual =
+  | { kind: "numberline"; min: number; max: number; step: number; mark: number }
+  | { kind: "fraction"; parts: number; shaded: number };
 export interface Item {
   q: string;
   options: string[];
   answer: number;
   why: string;
+  visual?: Visual;
+  /** A matching question: tap a word on the left, then its partner on the right. Counts as one question (right only if every pair is right). */
+  match?: { pairs: [string, string][] };
 }
 export type Rng = () => number;
 

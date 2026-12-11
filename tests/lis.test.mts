@@ -10,6 +10,8 @@ import { decodeProfile, encodeProfile, sanitizeProfile } from "../src/lib/lis/sh
 import { classReport } from "../src/lib/lis/classes.ts";
 import { buildMock, studyPlan, weakSkills } from "../src/lib/lis/exam.ts";
 import { badgesOf, levelOf, weekOf, xpOf } from "../src/lib/lis/game.ts";
+import { VISUAL_SETS } from "../src/content/lis/visual.ts";
+import { demoData } from "../src/lib/lis/demo.ts";
 import { assignmentReport, decodeAssignment, decodeSchool, encodeAssignment, encodeSchool, progressOn, sanitizeSchool } from "../src/lib/lis/school.ts";
 
 let n = 0;
@@ -332,6 +334,32 @@ ok("assignment progress and class report count secure skills, started learners a
   assert.equal(rep.complete, 0);
   assert.equal(rep.started, 1);
   assert.equal(rep.overdue, 2);
+});
+
+ok("picture and matching sets are well formed", () => {
+  for (const s of VISUAL_SETS) {
+    assert.ok(getObjective(s.obj), `${s.id} points at a real skill`);
+    assert.equal(s.items.length, 3, `${s.id} has three questions`);
+    for (const it of s.items) {
+      assert.ok(it.q && it.why, "has a question and an explanation");
+      if (it.match) {
+        assert.ok(it.match.pairs.length >= 3, "a matching question has at least three pairs");
+        assert.equal(new Set(it.match.pairs.map((p) => p[1])).size, it.match.pairs.length, "partners are all different");
+      } else {
+        assert.ok(it.visual, "an option question has a picture");
+        assert.equal(new Set(it.options).size, it.options.length, "options are all different");
+        assert.ok(it.answer >= 0 && it.answer < it.options.length);
+      }
+    }
+  }
+});
+
+ok("demo data makes a learner with a rescue case and two classes", () => {
+  const d = demoData(1000);
+  assert.equal(d.me.nick, "Fatmata");
+  assert.equal(d.me.cases.length, 1);
+  assert.equal(new Set(d.list.map((p) => p.cls)).size, 2);
+  for (const p of [d.me, ...d.list]) assert.ok(sanitizeProfile(JSON.parse(JSON.stringify(p))), `${p.nick} passes the profile checks`);
 });
 
 console.log(`${n} LIS checks passed`);

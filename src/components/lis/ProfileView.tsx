@@ -114,6 +114,7 @@ export default function ProfileView() {
               <button className="btn" onClick={copy}>{copied ? "Copied ✓" : "Copy code"}</button>
               <button className="btn btn-ghost" onClick={download}>Download as a file</button>
               <Link href="/lis/parent" className="btn btn-ghost no-underline">See the parent summary</Link>
+              <Link href="/lis/report" className="btn btn-ghost no-underline">My printable report</Link>
             </div>
             <p className="mt-2 text-xs text-muted">Make a new code each time you want to share your latest progress.</p>
           </div>
