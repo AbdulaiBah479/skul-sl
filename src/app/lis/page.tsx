@@ -46,7 +46,7 @@ export default function Lis() {
       <section aria-labelledby="paths-h">
         <h2 id="paths-h" className="mb-2 text-lg font-bold">Pathways</h2>
         <ul className="grid gap-2 sm:grid-cols-2">
-          <li><Link href="/lis/map" className="card block h-full p-4 no-underline hover:border-brand"><span className="text-2xl" aria-hidden>🗺️</span><span className="block font-bold">Core skills map</span><span className="block text-sm text-muted">{OBJECTIVES.length} skills in Maths and English, Nursery to SSS3 (draft map)</span></Link></li>
+          <li><Link href="/lis/map" className="card block h-full p-4 no-underline hover:border-brand"><span className="text-2xl" aria-hidden>🗺️</span><span className="block font-bold">Core skills map</span><span className="block text-sm text-muted">{OBJECTIVES.length} skills in Maths, English, Science and Social Studies (draft map)</span></Link></li>
           {TRACKS.map((t) => (
             <li key={t.id}><Link href={`/lis/track/${t.id}`} className="card block h-full p-4 no-underline hover:border-brand"><span className="text-2xl" aria-hidden>{t.emoji}</span><span className="block font-bold">{t.title}</span><span className="block text-sm text-muted">{t.blurb}</span></Link></li>
           ))}

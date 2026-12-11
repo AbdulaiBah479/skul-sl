@@ -3,6 +3,34 @@ import { CURRICULUM_VERSION, OBJECTIVES, STAGES } from "@/content/lis";
 
 export const metadata = { title: "About the Learning Intelligence System" };
 
+
+const MB = "https://mbsse.gov.sl/wp-content/uploads";
+const SOURCE_GROUPS: { title: string; items: [string, string, string][] }[] = [
+  { title: "Curriculum (Sierra Leone, MBSSE)", items: [
+    ["Basic Education Curriculum Framework", `${MB}/2021/07/Basic-Education-Curriculum-Framework.pdf`, "Stages, outcomes, assessment."],
+    ["Mathematics syllabuses, Class 1 to Form 3", `${MB}/2021/09/3.-Mathematics-Syllabuses.pdf`, "Used for the Maths strands."],
+    ["Environmental Science, Class 1 to JSS 3", `${MB}/2021/09/4.-Science-Syllabus.pdf`, "Used for the Science topics."],
+    ["Social Studies, Class 1 to Form 3", `${MB}/2021/09/2.-Social-Studies-Syllabuses.pdf`, "Used for the Social Studies topics."],
+    ["ICT syllabuses", `${MB}/2021/09/18.-ICT-Syllabuses.pdf`, "Background for the digital-skills pathway."],
+    ["National Senior Secondary Curriculum Framework", `${MB}/2022/06/National-Senior-Secondary-Curriculum-Framework.pdf`, "Streams and subjects at SSS."],
+  ] },
+  { title: "Careers, TVET and transition", items: [
+    ["SSS addendum on technical and vocational streams", `${MB}/2023/09/SSS-Curriculum-Framework-Addendum-on-Tech-Voc-Education.pdf`, "Only about 15 to 20 schools offered technical subjects."],
+    ["Diagnostic study of the TVET sector", `${MB}/2020/03/Diagnostic-Study-of-the-TVET-Sector-in-Sierra-Leoene.pdf`, "Strengths and gaps of TVET."],
+    ["Why TVET has low status (Warwick, 2025)", "https://wrap.warwick.ac.uk/187100", "Interviews with young people."],
+  ] },
+  { title: "Evidence on learning technology in Sierra Leone", items: [
+    ["Personalised EdTech in 20 primary schools (Frontiers in Education, 2023)", "https://doi.org/10.3389/feduc.2023.1069857", "A pilot in two districts. LIS has not repeated it."],
+    ["EdTech Hub, Sierra Leone", "https://edtechhub.org/sierra-leone", "Projects and reports."],
+    ["Districts of Teaching Excellence (EdTech Hub, 2025)", "https://docs.edtechhub.org/lib/DRFQRDJ9/download/HF4B334R/Beoku-Betts%20and%20Burgess%20-%202025%20-%20Districts%20of%20Teaching%20Excellence%20Sierra%20Leone.pdf", "Implementation lessons, not pupil outcomes."],
+    ["Early-grade assessments and foundational learning (Brookings, 2022)", "https://www.brookings.edu/blog/education-plus-development/2022/09/26/early-grade-learning-assessments-spur-sierra-leone-to-strengthen-foundational-literacy-and-numeracy-skills/", "Context for the national foundational learning strategy."],
+  ] },
+  { title: "Exams (to confirm directly)", items: [
+    ["WAEC Sierra Leone", "https://waecsl.org", "Official source for current WASSCE, BECE and NPSE requirements."],
+    ["BECE English syllabus (Zenodo)", "https://zenodo.org/record/3745442", "An older programme document: check its date."],
+  ] },
+];
+
 const LAYERS: [string, string][] = [
   ["Curriculum Intelligence", "Maps learning objectives, subjects, terms, topics and prerequisite knowledge from Nursery to SSS3."],
   ["Learner Intelligence", "Builds a learner profile from assessment and activity data, showing demonstrated strengths and areas needing support."],
@@ -77,7 +105,8 @@ export default function About() {
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li>Maths, Class 1 to Form 3: the strands were compared with the MBSSE Basic Education Mathematics syllabus (effective December 2020). This was a strand-level check only, not a full line-by-line alignment.</li>
             <li>English, upper secondary: the grammar, reading and writing skills were compared with the MBSSE SSS1 English lesson plans (2020).</li>
-            <li>Not checked yet: the MBSSE basic-education English syllabus (not found online), the new Senior Secondary core Mathematics syllabus, and current WAEC syllabuses. WASSCE 2026 is reported to run on both the old and new curricula, so this must be confirmed with MBSSE or WAEC.</li>
+            <li>Science (Environmental Science, Class 1 to JSS 3) and Social Studies (Class 1 to Form 3): topics follow the themes of the MBSSE outline syllabuses (2020). Again a theme-level check, not a line-by-line alignment.</li>
+            <li>Not checked yet: the MBSSE basic-education English syllabus (not found online), the new Senior Secondary core Mathematics syllabus, the SSS science and social syllabuses, and current WAEC syllabuses. WASSCE 2026 is reported to run on both the old and new curricula, so this must be confirmed with MBSSE or WAEC.</li>
             <li>No teacher has reviewed the skills or the questions, and nothing has been tested with real learners. Treat every result as a guide for a teacher, not a grade.</li>
           </ul>
         </div>
@@ -134,6 +163,20 @@ export default function About() {
         <p className="mt-2">Possible routes: school or institutional licensing, affordable family subscriptions, sponsored access for underserved learners, and partnerships with education organisations, foundations, employers and public-sector stakeholders. These must be tested with schools and families rather than assuming willingness to pay. Skul SL itself stays free for learners. Scale depends on curriculum quality, teacher adoption, content production, device and connectivity realities, safeguarding, data protection and a sustainable support model.</p>
       </section>
 
+      <section id="sources" aria-labelledby="sources-h"><h2 id="sources-h" className="text-xl font-bold">Sources and evidence</h2>
+        <p className="mt-2 text-sm text-muted">Documents used to shape the skills map and the pilot plan. A link here means the document was consulted, not that the map has been formally aligned to it.</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {SOURCE_GROUPS.map((g) => (
+            <div key={g.title} className="card p-3">
+              <h3 className="font-bold">{g.title}</h3>
+              <ul className="mt-1 grid gap-1 text-sm">{g.items.map(([label, url, note]) => (
+                <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{label}</a> <span className="text-muted">{note}</span></li>
+              ))}</ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section aria-labelledby="risk"><h2 id="risk" className="text-xl font-bold">Risks and safeguards</h2>
         <div className="mt-2 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b border-line"><th className="p-2">Risk</th><th className="p-2">Planned mitigation</th><th className="p-2">In this prototype</th></tr></thead><tbody>{RISKS.map(([a, b, c]) => <tr key={a} className="border-b border-line align-top"><th scope="row" className="p-2">{a}</th><td className="p-2">{b}</td><td className="p-2">{c}</td></tr>)}</tbody></table></div>
       </section>
@@ -141,7 +184,7 @@ export default function About() {
       <section aria-labelledby="honest"><h2 id="honest" className="text-xl font-bold">What is built, and what is not</h2>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           <div className="card p-3"><h3 className="font-bold">Working today</h3><ul className="mt-1 list-disc pl-5 text-sm"><li>{OBJECTIVES.length}-skill prerequisite map for Maths and English, with 6 questions per skill</li><li>Baseline check-up that looks underneath hard skills</li><li>Full Learning Rescue Protocol with spaced reviews and escalation</li><li>Learner profile, explained recommendations and measured indicators</li><li>Teacher dashboard and parent note from shareable codes, no accounts</li><li>Nursery, digital skills, STEM, AI literacy, enterprise and study-habits lessons</li><li>Robotics, career exploration and after-school routes (university, TVET, work)</li><li>Timed practice papers, a weekly study plan, and a teacher usefulness form (all stored on the device)</li><li>Offline use on the learner&apos;s own device</li></ul></div>
-          <div className="card p-3"><h3 className="font-bold">Not yet</h3><ul className="mt-1 list-disc pl-5 text-sm"><li>Official MBSSE and WAEC alignment and teacher review of the content</li><li>Science, social studies and the other subjects in the diagnosed map</li><li>Live school accounts and a shared database (a deliberate privacy choice for now)</li><li>Validated question difficulty from real learners</li><li>A school pilot, teacher survey and any evidence of effect</li></ul></div>
+          <div className="card p-3"><h3 className="font-bold">Not yet</h3><ul className="mt-1 list-disc pl-5 text-sm"><li>Official MBSSE and WAEC alignment and teacher review of the content</li><li>Subjects beyond Maths, English, Science and Social Studies in the diagnosed map, and the senior secondary (SSS) science and social syllabuses</li><li>Live school accounts and a shared database (a deliberate privacy choice for now)</li><li>Validated question difficulty from real learners</li><li>A school pilot, teacher survey and any evidence of effect</li></ul></div>
         </div>
       </section>
 

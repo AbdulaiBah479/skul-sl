@@ -10,7 +10,7 @@ export interface StageInfo {
   exam: string | null;
 }
 
-export type CoreSubject = "maths" | "english";
+export type CoreSubject = "maths" | "english" | "science" | "social";
 
 /**
  * One learning objective: a small, testable skill with prerequisites.

@@ -74,7 +74,7 @@ export default function Mock() {
   return (
     <div className="grid gap-3">
       <div className="card grid gap-3 p-5">
-        <h2 className="text-lg font-extrabold">Timed practice paper</h2>
+        <h2 className="text-lg font-extrabold">Set up your paper</h2>
         <p className="text-sm text-muted">Mixed questions from the skills in the draft map, timed at {secsPerQuestion} seconds a question. It shows how you cope with time and which skills to revise.</p>
         <label className="grid gap-1 text-sm font-semibold">Subject
           <select className="rounded-xl border border-line bg-card p-3" value={subject} onChange={(e) => setSubject(e.target.value as CoreSubject)}>{SUBJECTS.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}</select>

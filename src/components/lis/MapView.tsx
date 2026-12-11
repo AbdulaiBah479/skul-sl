@@ -26,9 +26,9 @@ export default function MapView() {
               {list.map((o) => (
                 <li key={o.id} className="card p-3">
                   <details>
-                    <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2">
-                      <span className="font-semibold">{o.title}</span>
-                      <StatusPill m={st[o.id]} />
+                    <summary className="flex cursor-pointer items-start justify-between gap-3">
+                      <span className="min-w-0 font-semibold">{o.title}</span>
+                      <span className="shrink-0"><StatusPill m={st[o.id]} /></span>
                     </summary>
                     <p className="mt-2 text-sm">You can: {o.can}</p>
                     {o.prereqs.length > 0 && (
