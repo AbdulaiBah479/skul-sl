@@ -63,6 +63,17 @@ export default function ItemRunner({
   }, [items, i, picked, choose]);
 
   const cur = items[i];
+  const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
+  const speak = () => {
+    if (!canSpeak || !cur) return;
+    window.speechSynthesis.cancel();
+    const text = `${cur.q}. ${cur.options.map((o, k) => `${"ABCDE"[k]}. ${o}`).join(". ")}`;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-GB";
+    u.rate = 0.9;
+    window.speechSynthesis.speak(u);
+  };
+  useEffect(() => () => { if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel(); }, [i]);
   if (!cur) return null;
   const answered = picked !== null;
   return (
@@ -71,7 +82,10 @@ export default function ItemRunner({
         <span>{label ? `${label} · ` : ""}Question {i + 1} of {items.length}</span>
       </div>
       <div className="progress mt-2" aria-hidden><span style={{ width: `${((i + (answered ? 1 : 0)) / items.length) * 100}%` }} /></div>
-      <h3 className="mt-4 text-lg font-bold leading-snug">{cur.q}</h3>
+      <div className="mt-4 flex items-start justify-between gap-2">
+        <h3 className="text-lg font-bold leading-snug">{cur.q}</h3>
+        {canSpeak && <button type="button" onClick={speak} className="btn btn-ghost !min-h-[40px] shrink-0 !px-3" aria-label="Read this question aloud"><span aria-hidden>🔊</span></button>}
+      </div>
       <div className="mt-3 grid gap-2" role="group" aria-label="Answer choices">
         {cur.options.map((o, k) => {
           const right = answered && k === cur.answer;

@@ -8,6 +8,7 @@ import { addMock, mockStore } from "@/lib/lis/extras";
 import { dayNum } from "@/lib/lis/engine";
 import { useLis } from "@/lib/lis/store";
 import ItemRunner from "./ItemRunner";
+import Celebrate from "./Celebrate";
 
 const STAGE_OPTS: [StageId, string][] = [["upper", "Class 4 to 6"], ["jss", "JSS1 to JSS3"], ["sss", "SSS1 to SSS3"]];
 
@@ -33,6 +34,7 @@ export default function Mock() {
     const late = res.secs > res.limit;
     return (
       <div className="card fade-in p-5" role="status">
+        <Celebrate show={res.score / res.n >= 0.67} />
         <h2 className="text-xl font-extrabold">Paper finished</h2>
         <p className="mt-1">Score: <strong>{res.score}</strong> out of {res.n} ({Math.round((res.score / res.n) * 100)}%). Time used: {Math.floor(res.secs / 60)} min {res.secs % 60} s of {Math.floor(res.limit / 60)} min{late ? " (over time, so practise a little faster)" : ""}.</p>
         {res.weak.length > 0 ? (

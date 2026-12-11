@@ -9,6 +9,8 @@ import { logResult, updateLis, useLis, useLisReady } from "@/lib/lis/store";
 import { getObjective } from "@/content/lis";
 import ItemRunner from "./ItemRunner";
 import { ObjTitle, StatusPill } from "./Bits";
+import Celebrate from "./Celebrate";
+import Mascot from "./Mascot";
 
 const STEPS = ["Find the gap", "Learn it", "Check it", "Keep it"] as const;
 const STEP_OF = { diagnose: 0, teach: 1, verify: 2, resolved: 3, escalated: 2 } as const;
@@ -231,7 +233,8 @@ function Resolved({ c }: { c: RescueCase }) {
   const today = dayNum();
   return (
     <div className="card fade-in p-5" role="status">
-      <h3 className="text-xl font-bold">Topic rescued ✅</h3>
+      <Celebrate show />
+      <div className="flex items-center gap-3"><Mascot size={56} mood="cheer" /><h3 className="text-xl font-bold">Topic rescued ✅</h3></div>
       <p className="mt-1 text-sm">Now keep it. Short reviews after a gap lock it into long-term memory.</p>
       {c.note && <p className="mt-2 rounded-lg bg-soft p-2 text-sm">{c.note}</p>}
       {pending.length > 0 && (

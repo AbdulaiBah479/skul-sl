@@ -9,6 +9,8 @@ import {
 import { decodeProfile, encodeProfile, sanitizeProfile } from "../src/lib/lis/share.ts";
 import { classReport } from "../src/lib/lis/classes.ts";
 import { buildMock, studyPlan, weakSkills } from "../src/lib/lis/exam.ts";
+import { badgesOf, levelOf, weekOf, xpOf } from "../src/lib/lis/game.ts";
+import { assignmentReport, decodeAssignment, decodeSchool, encodeAssignment, encodeSchool, progressOn, sanitizeSchool } from "../src/lib/lis/school.ts";
 
 let n = 0;
 const ok = (name: string, fn: () => void) => {
@@ -274,6 +276,62 @@ ok("study plan: struggling skills first, each item explained, capped to the week
   assert.equal(plan.length, 3);
   assert.equal(plan[0].obj, "m-fractions");
   assert.ok(plan.every((x) => x.why.length > 5));
+});
+
+ok("game layer: XP rewards trying, levels rise, a missed day never resets anything, badges come from real results", () => {
+  let p: LisProfile = emptyProfile(0);
+  assert.equal(xpOf(p), 0);
+  assert.equal(levelOf(0).level, 1);
+  p = addResult(p, "m-count", { d: 10, k: "diag", s: 0, n: 3 });
+  assert.equal(xpOf(p), 5, "an attempt with no right answers still earns the trying bonus");
+  p = addResult(p, "m-count", { d: 11, k: "practice", s: 3, n: 3 });
+  assert.equal(xpOf(p), 5 + 35);
+  assert.ok(levelOf(60).level === 2 && levelOf(59).level === 1);
+  const lv = levelOf(100);
+  assert.ok(lv.into >= 0 && lv.into < lv.need);
+  const week = weekOf(p, 12);
+  assert.equal(week.length, 7);
+  assert.deepEqual(week.filter((d) => d.active).map((d) => d.day), [10, 11]);
+  const b = Object.fromEntries(badgesOf(p, 12).map((x) => [x.id, x.earned]));
+  assert.equal(b.first, true);
+  assert.equal(b.bounce, true, "failed then passed counts as bouncing back");
+  assert.equal(b.rescue, false);
+  assert.equal(b.brave, false);
+});
+
+ok("school and assignment codes round-trip, reject junk, and sanitise colours and text", () => {
+  const sc = { name: "Bo Government Secondary School", emoji: "🦁", colour: "#1c6fd1" };
+  const d = decodeSchool(encodeSchool(sc));
+  assert.ok(d.ok && d.school.name === sc.name && d.school.colour === "#1c6fd1");
+  const bad = sanitizeSchool({ name: "<b>X</b>", emoji: "💣", colour: "url(javascript:alert(1))" })!;
+  assert.equal(bad.colour, "#14803c");
+  assert.equal(bad.emoji, "🏫");
+  assert.ok(!bad.name.includes("<"));
+  assert.equal(sanitizeSchool({ name: "   " }), null);
+  const a = { id: "a1", title: "Fractions week", objs: ["m-fractions", "m-decimals", "not-a-skill"], due: 20000 };
+  const da = decodeAssignment(encodeAssignment(a));
+  assert.ok(da.ok && da.assignment.objs.length === 2);
+  const code = encodeAssignment(a);
+  assert.ok(!decodeAssignment(code.slice(0, -2) + "zz").ok, "a damaged code is rejected");
+  assert.ok(!decodeAssignment(encodeSchool(sc)).ok, "a school code is not an assignment");
+});
+
+ok("assignment progress and class report count secure skills, started learners and overdue work", () => {
+  const a = { id: "a1", title: "T", objs: ["m-count", "m-addsub-small"], due: 100 };
+  let p1: LisProfile = emptyProfile(0);
+  p1 = addResult(p1, "m-count", { d: 90, k: "practice", s: 3, n: 3 });
+  p1 = addResult(p1, "m-count", { d: 91, k: "verify", s: 3, n: 3 });
+  const p2: LisProfile = emptyProfile(0);
+  const pr = progressOn(p1, a, 105);
+  assert.equal(pr.done, 1);
+  assert.equal(pr.total, 2);
+  assert.equal(pr.overdue, true);
+  assert.equal(progressOn(p1, a, 95).overdue, false);
+  const rep = assignmentReport([p1, p2], a, 105);
+  assert.equal(rep.learners, 2);
+  assert.equal(rep.complete, 0);
+  assert.equal(rep.started, 1);
+  assert.equal(rep.overdue, 2);
 });
 
 console.log(`${n} LIS checks passed`);

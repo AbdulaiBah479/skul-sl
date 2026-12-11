@@ -6,6 +6,7 @@ import { logResult, updateLis, useLis } from "@/lib/lis/store";
 import { getObjective } from "@/content/lis";
 import ItemRunner from "./ItemRunner";
 import { StatusPill } from "./Bits";
+import Celebrate from "./Celebrate";
 
 /** Practice (learn a new skill) or review (a planned spaced review): three questions with feedback, recorded on the objective. */
 export default function Practice({ objId, mode }: { objId: string; mode: "practice" | "review" }) {
@@ -22,6 +23,7 @@ export default function Practice({ objId, mode }: { objId: string; mode: "practi
     const passed = result.s / result.n >= MASTERY;
     return (
       <div className="card fade-in p-5" role="status">
+        <Celebrate show={passed} />
         <h2 className="text-xl font-extrabold">{passed ? "Well done 🎉" : "Not secure yet 💪"}</h2>
         <p className="mt-1">You got <strong>{result.s}</strong> out of {result.n} on “{o.title}”.</p>
         <p className="mt-2 flex items-center gap-2 text-sm">Your status now: <StatusPill m={status} /></p>
@@ -46,6 +48,7 @@ export default function Practice({ objId, mode }: { objId: string; mode: "practi
       <div className="card p-4">
         <h2 className="text-lg font-extrabold">{o.title}</h2>
         <p className="text-sm text-muted">{mode === "review" ? "A planned review: try to remember it, even if it feels hard. That effort is what makes it stick." : `You can do this when you are secure: ${o.can}`}</p>
+        {mode === "practice" && <p className="mt-1 text-xs"><Link href={`/lis/print/${objId}`}>Print a worksheet for this skill</Link></p>}
         {mode === "practice" && (
           <details className="mt-2">
             <summary className="cursor-pointer text-sm font-semibold">Need a reminder first?</summary>

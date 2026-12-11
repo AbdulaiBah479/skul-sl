@@ -247,6 +247,34 @@ const profile = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("s
   await go(page, "/lis/track/futures/robotics/what-is-a-robot");
   await page.getByText("Question 1 of 5").waitFor();
   ok(true, "robotics lesson in the futures track opens");
+  // school space: make a school and an assignment, then join and see the work as a learner
+  await go(page, "/lis/school");
+  await page.getByLabel("School name").fill("Test Academy");
+  await page.getByRole("button", { name: "Save my school" }).click();
+  const schoolCode = (await page.getByTestId("school-code").innerText()).trim();
+  ok(schoolCode.startsWith("SCH1."), "a school code is made");
+  await page.getByLabel("Title").fill("Counting week");
+  await page.getByText("Shapes and right angles").click();
+  await page.getByRole("button", { name: "Create assignment" }).click();
+  await page.getByText("Assignment created").waitFor();
+  const asgCode = (await page.locator("article p.font-mono").first().innerText()).trim();
+  ok(asgCode.startsWith("ASG1."), "an assignment code is made");
+  await go(page, "/lis/work");
+  await page.getByRole("textbox", { name: "Code from your teacher" }).fill(schoolCode);
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByText("You joined Test Academy").waitFor();
+  await page.getByRole("textbox", { name: "Code from your teacher" }).fill(asgCode);
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByText(/Added .Counting week./).waitFor();
+  ok(await page.getByText("0 of 1").count() > 0, "the learner sees the assignment and its progress");
+  await page.getByRole("textbox", { name: "Code from your teacher" }).fill("SCH1.garbage.0000000");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  ok(await page.getByText(/damaged|could not|right kind/).count() > 0, "a bad code gives a clear error");
+  await go(page, "/lis");
+  ok(await page.getByText("Test Academy").count() > 0 && await page.getByText(/Level \d+ ·/).count() > 0, "home shows the school banner and the level card");
+  await go(page, "/lis/print/m-count");
+  ok(await page.getByText("Answer key").count() > 0, "a printable worksheet with an answer key opens");
+
   await go(page, "/lis/about");
   const about = await page.locator("main").innerText();
   ok(about.includes("Learning Rescue Protocol") && about.includes("No pass-rate or impact claim"), "about page carries the protocol and the no-claims statement");

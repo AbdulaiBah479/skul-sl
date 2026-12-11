@@ -70,7 +70,7 @@ export function sanitizeProfile(x: unknown): LisProfile | null {
 }
 
 // ---------- text code ----------
-function fnv(s: string): string {
+export function fnv(s: string): string {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i);
@@ -78,13 +78,13 @@ function fnv(s: string): string {
   }
   return h.toString(36).padStart(7, "0");
 }
-function b64(s: string): string {
+export function b64(s: string): string {
   const bytes = new TextEncoder().encode(s);
   let bin = "";
   for (const b of bytes) bin += String.fromCharCode(b);
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
-function unb64(s: string): string {
+export function unb64(s: string): string {
   const pad = s.replace(/-/g, "+").replace(/_/g, "/");
   const bin = atob(pad + "=".repeat((4 - (pad.length % 4)) % 4));
   return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
