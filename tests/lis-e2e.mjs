@@ -227,6 +227,26 @@ const profile = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("s
   }
   await page.getByText(/You scored/).waitFor();
   ok(true, "a skills lesson quiz runs to a score");
+  // timed paper, study plan, teacher feedback, futures track
+  await go(page, "/lis/mock");
+  await page.getByRole("button", { name: "Start the paper" }).click();
+  await page.getByText(/Time left/).waitFor();
+  await answerAll(page, true);
+  await page.getByText("Paper finished").waitFor();
+  ok(await page.getByText(/Score: 10 out of 10/).count() > 0, "a timed paper runs to a score and records it");
+  await go(page, "/lis/impact");
+  ok(await page.getByText(/1 paper\(s\)/).count() > 0, "exam readiness shows the paper on the impact page");
+  await go(page, "/lis/plan");
+  ok(await page.getByText("My study plan").count() > 0 && await page.getByText(/Why:/).count() > 0, "study plan lists skills with the reason for each");
+  await go(page, "/lis/teacher");
+  await page.locator('label:has(input[name="gaps"]) >> nth=3').click();
+  await page.locator('label:has(input[name="action"]) >> nth=3').click();
+  await page.locator('label:has(input[name="time"]) >> nth=2').click();
+  await page.getByRole("button", { name: "Save my answer" }).click();
+  ok(await page.getByText(/Average so far/).count() > 0, "teacher usefulness answer is saved and averaged");
+  await go(page, "/lis/track/futures/robotics/what-is-a-robot");
+  await page.getByText("Question 1 of 5").waitFor();
+  ok(true, "robotics lesson in the futures track opens");
   await go(page, "/lis/about");
   const about = await page.locator("main").innerText();
   ok(about.includes("Learning Rescue Protocol") && about.includes("No pass-rate or impact claim"), "about page carries the protocol and the no-claims statement");

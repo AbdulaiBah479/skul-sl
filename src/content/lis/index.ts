@@ -74,10 +74,11 @@ export const FRESH_ITEMS = [3, 4, 5] as const;
 import { NURSERY } from "./nursery";
 import { SKILLS } from "./skills";
 import { HABITS_TRACK } from "./habits";
+import { FUTURES } from "./futures";
 import type { Track } from "./types";
 
 /** Study tracks that sit beside the diagnosed core: reading-with-a-grown-up Nursery lessons, skills, and learning-how-to-learn. */
-export const TRACKS: Track[] = [NURSERY, SKILLS, HABITS_TRACK];
+export const TRACKS: Track[] = [NURSERY, SKILLS, HABITS_TRACK, FUTURES];
 export function getTrack(id: string): Track | undefined {
   return TRACKS.find((t) => t.id === id);
 }

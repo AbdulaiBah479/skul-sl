@@ -36,6 +36,10 @@ export default function LisHome() {
       </div>
       <h3 className="font-bold">Next steps for you</h3>
       <ul className="grid gap-2">{recs.map((r, i) => <RecCard key={i} r={r} />)}</ul>
+      <div className="grid grid-cols-2 gap-2">
+        <Link href="/lis/plan" className="btn btn-ghost no-underline">My study plan</Link>
+        <Link href="/lis/mock" className="btn btn-ghost no-underline">Timed paper</Link>
+      </div>
       <Link href="/lis/profile" className="btn btn-ghost no-underline">My profile and sharing</Link>
     </section>
   );

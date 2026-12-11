@@ -8,6 +8,7 @@ import {
 } from "../src/lib/lis/engine.ts";
 import { decodeProfile, encodeProfile, sanitizeProfile } from "../src/lib/lis/share.ts";
 import { classReport } from "../src/lib/lis/classes.ts";
+import { buildMock, studyPlan, weakSkills } from "../src/lib/lis/exam.ts";
 
 let n = 0;
 const ok = (name: string, fn: () => void) => {
@@ -246,7 +247,33 @@ ok("study tracks: ids unique and URL-safe, every topic has a lesson and 5 well-f
       assert.ok(q.why.length > 3, key + " missing why");
     }
   }
-  assert.deepEqual(TRACKS.map((t) => t.id), ["early", "skills", "habits"]);
+  assert.deepEqual(TRACKS.map((t) => t.id), ["early", "skills", "habits", "futures"]);
+});
+
+ok("timed paper: right size, no repeated question, only skills up to the chosen stage, answers stay correct", () => {
+  for (const subject of ["maths", "english"] as const) {
+    const m = buildMock(subject, "jss", 15);
+    assert.equal(m.length, 15);
+    assert.equal(new Set(m.map((x) => x.q)).size, 15);
+    for (const it of m) {
+      const o = getObjective(it.obj)!;
+      assert.equal(o.subject, subject);
+      assert.ok(stageIndex(o.stage) <= stageIndex("jss"));
+      const orig = o.items.find((x) => x.q === it.q)!;
+      assert.equal(it.options[it.answer], orig.options[orig.answer]);
+    }
+  }
+  assert.deepEqual(weakSkills({ a: [1, 3], b: [3, 3], c: [0, 2] }), ["c", "a"]);
+});
+
+ok("study plan: struggling skills first, each item explained, capped to the weekly number", () => {
+  let p: LisProfile = emptyProfile(0);
+  p = addResult(p, "m-fractions", { d: 1, k: "diag", s: 0, n: 3 });
+  p = addResult(p, "m-fractions", { d: 2, k: "practice", s: 0, n: 3 });
+  const plan = studyPlan(p, "maths", "jss", 3);
+  assert.equal(plan.length, 3);
+  assert.equal(plan[0].obj, "m-fractions");
+  assert.ok(plan.every((x) => x.why.length > 5));
 });
 
 console.log(`${n} LIS checks passed`);

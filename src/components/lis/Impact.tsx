@@ -2,6 +2,7 @@
 import { impactOf, type Impact } from "@/lib/lis/engine";
 import { useLis, useLisReady } from "@/lib/lis/store";
 import { pct, pts } from "./Bits";
+import { mockStore } from "@/lib/lis/extras";
 
 export function ImpactTable({ i, who }: { i: Impact; who: string }) {
   const rows: [string, string, string][] = [
@@ -29,13 +30,21 @@ export function ImpactTable({ i, who }: { i: Impact; who: string }) {
 export default function Impact() {
   const p = useLis();
   const ready = useLisReady();
+  const mocks = mockStore.use();
   if (!ready) return <div className="skeleton h-48" aria-label="Loading" />;
+  const first = mocks[0], last = mocks[mocks.length - 1];
   return (
     <div className="grid gap-3">
       <div className="card p-5">
         <h2 className="text-lg font-extrabold">My measured progress</h2>
         <p className="mt-1 text-sm text-muted">These numbers come only from what you have done in Skul SL. They show change in your own skills; they do not predict exam results.</p>
         <div className="mt-3"><ImpactTable i={impactOf(p)} who="me" /></div>
+      </div>
+      <div className="card p-5" aria-labelledby="exam-h">
+        <h2 id="exam-h" className="text-lg font-extrabold">Exam readiness (timed papers)</h2>
+        {mocks.length === 0 ? <p className="mt-1 text-sm text-muted">No timed papers yet. <a href="/lis/mock">Try one</a>.</p> : (
+          <p className="mt-1 text-sm">{mocks.length} paper(s). First: {first.score}/{first.n}. Latest: {last.score}/{last.n} in {Math.floor(last.secs / 60)} min {last.secs % 60} s. {mocks.length > 1 ? `Change: ${Math.round((last.score / last.n - first.score / first.n) * 100)} percentage points (papers differ, so this is only a rough guide).` : "Take another to see a change."}</p>
+        )}
       </div>
     </div>
   );
