@@ -1,6 +1,8 @@
 import type { CoreSubject, Objective, StageId, StageInfo } from "./types";
 import { MATHS } from "./maths";
 import { ENGLISH } from "./english";
+import { MATHS2 } from "./maths2";
+import { ENGLISH2 } from "./english2";
 
 export type { Objective, StageId, StageInfo, CoreSubject, Track } from "./types";
 
@@ -9,7 +11,7 @@ export type { Objective, StageId, StageInfo, CoreSubject, Track } from "./types"
  * order, but they have NOT yet been checked against the current MBSSE syllabus or WAEC syllabuses. Do not present them
  * as the official curriculum until a qualified teacher has reviewed and versioned them (see /lis/about).
  */
-export const CURRICULUM_VERSION = "draft-0.1 (2026-12)";
+export const CURRICULUM_VERSION = "draft-0.2 (2026-12)";
 
 export const STAGES: StageInfo[] = [
   { id: "nursery", title: "Nursery & Early Primary", classes: "Nursery – Class 1", exam: null },
@@ -24,7 +26,7 @@ export const SUBJECTS: { id: CoreSubject; title: string; emoji: string }[] = [
   { id: "english", title: "English", emoji: "📖" },
 ];
 
-export const OBJECTIVES: Objective[] = [...MATHS, ...ENGLISH];
+export const OBJECTIVES: Objective[] = [...MATHS, ...MATHS2, ...ENGLISH, ...ENGLISH2];
 const BY_ID = new Map(OBJECTIVES.map((o) => [o.id, o]));
 
 export function getObjective(id: string): Objective | undefined {

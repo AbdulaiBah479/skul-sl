@@ -72,6 +72,15 @@ export default function About() {
           <li className="card p-3"><strong>Learning how to learn.</strong> Recall, spacing, self-explanation, planning and reflection. <Link href="/lis/habits">Study habits</Link></li>
         </ul>
         <p className="mt-2 rounded-xl bg-soft p-3 text-sm">Curriculum mapping and examination alignment must be verified against current official MBSSE and WAEC materials, including any ongoing curriculum or examination changes. LIS does not assume historical subject groupings or examination arrangements remain unchanged. The core skills map currently has {OBJECTIVES.length} skills in {STAGES.length} stages and is a draft ({CURRICULUM_VERSION}).</p>
+        <div className="mt-3 rounded-xl border border-line p-3 text-sm">
+          <h3 className="font-semibold">What the map was checked against</h3>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li>Maths, Class 1 to Form 3: the strands were compared with the MBSSE Basic Education Mathematics syllabus (effective December 2020). This was a strand-level check only, not a full line-by-line alignment.</li>
+            <li>English, upper secondary: the grammar, reading and writing skills were compared with the MBSSE SSS1 English lesson plans (2020).</li>
+            <li>Not checked yet: the MBSSE basic-education English syllabus (not found online), the new Senior Secondary core Mathematics syllabus, and current WAEC syllabuses. WASSCE 2026 is reported to run on both the old and new curricula, so this must be confirmed with MBSSE or WAEC.</li>
+            <li>No teacher has reviewed the skills or the questions, and nothing has been tested with real learners. Treat every result as a guide for a teacher, not a grade.</li>
+          </ul>
+        </div>
       </section>
 
       <section aria-labelledby="lrp"><h2 id="lrp" className="text-xl font-bold">Signature innovation: the Learning Rescue Protocol</h2>
