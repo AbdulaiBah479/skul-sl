@@ -9,7 +9,7 @@ const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://upload.wikimedia.org",
+  "img-src 'self' data: blob: https://upload.wikimedia.org",
   "font-src 'self'",
   "connect-src 'self' https://en.wikipedia.org https://api.dictionaryapi.dev https://gutendex.com https://opentdb.com",
   "worker-src 'self'",

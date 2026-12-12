@@ -19,7 +19,7 @@ const PAGES = [
   "/tools/timer", "/tools/planner", "/tools/calculator", "/tutor", "/library", "/courses", "/explore", "/trivia", "/university", "/more",
   "/search?q=algebra", "/progress", "/install", "/about", "/credits", "/curriculum", "/offline",
   // Learning Intelligence System
-  "/lis", "/lis/diagnostic", "/lis/profile", "/lis/map", "/lis/habits", "/lis/plan", "/lis/mock", "/lis/work", "/lis/school", "/lis/visual", "/lis/demo", "/lis/head", "/lis/report", "/lis/print/m-fractions", "/lis/track/futures/robotics/what-is-a-robot", "/lis/impact", "/lis/teacher", "/lis/parent", "/lis/about",
+  "/lis", "/lis/diagnostic", "/lis/profile", "/lis/map", "/lis/habits", "/lis/plan", "/lis/mock", "/lis/work", "/lis/school", "/lis/visual", "/lis/demo", "/lis/head", "/lis/report", "/account", "/notes", "/lis/print/m-fractions", "/lis/track/futures/robotics/what-is-a-robot", "/lis/impact", "/lis/teacher", "/lis/parent", "/lis/about",
   "/lis/practice/m-fractions", "/lis/rescue/m-fractions", "/lis/review/m-fractions", "/lis/track/early", "/lis/track/skills",
   "/lis/track/habits/study-habits/active-recall", "/lis/track/early/early-numeracy/counting-to-20",
 ];

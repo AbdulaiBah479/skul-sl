@@ -12,6 +12,8 @@ import { buildMock, studyPlan, weakSkills } from "../src/lib/lis/exam.ts";
 import { badgesOf, levelOf, weekOf, xpOf } from "../src/lib/lis/game.ts";
 import { VISUAL_SETS } from "../src/content/lis/visual.ts";
 import { demoData } from "../src/lib/lis/demo.ts";
+import { hashPin, randomSalt, toneOf, validateNick, validatePin } from "../src/lib/accountRules.ts";
+import { checkFile } from "../src/lib/notes.ts";
 import { assignmentReport, decodeAssignment, decodeSchool, encodeAssignment, encodeSchool, progressOn, sanitizeSchool } from "../src/lib/lis/school.ts";
 
 let n = 0;
@@ -363,6 +365,26 @@ ok("demo data makes a learner with a rescue case and two classes", () => {
   assert.equal(d.me.cases.length, 1);
   assert.equal(new Set(d.list.map((p) => p.cls)).size, 2);
   for (const p of [d.me, ...d.list]) assert.ok(sanitizeProfile(JSON.parse(JSON.stringify(p))), `${p.nick} passes the profile checks`);
+});
+
+ok("account rules: nicknames, PINs and file checks", () => {
+  assert.equal(validateNick("Fatmata", []), null);
+  assert.ok(validateNick("a", []), "too short");
+  assert.ok(validateNick("x".repeat(25), []), "too long");
+  assert.ok(validateNick("me@example.com", []), "an email address is refused");
+  assert.ok(validateNick("Call 076123456", []), "a phone number is refused");
+  assert.ok(validateNick("<script>", []), "odd characters are refused");
+  assert.ok(validateNick("fatmata", ["Fatmata"]), "a nickname already on the device is refused, ignoring case");
+  assert.equal(validatePin(""), null);
+  assert.equal(validatePin("1234"), null);
+  assert.ok(validatePin("123"));
+  assert.ok(validatePin("12a4"));
+  assert.equal(toneOf("Fatmata"), toneOf("Fatmata"));
+  assert.equal(checkFile({ name: "notes.pdf", size: 1000, type: "application/pdf" }), null);
+  assert.ok(checkFile({ name: "run.exe", size: 1000, type: "application/octet-stream" }), "an .exe is refused");
+  assert.ok(checkFile({ name: "photo.png", size: 1000, type: "application/pdf" }), "a type that does not match the extension is refused");
+  assert.ok(checkFile({ name: "big.pdf", size: 4 * 1048576, type: "application/pdf" }), "a file over 3 MB is refused");
+  assert.ok(checkFile({ name: "empty.txt", size: 0, type: "text/plain" }), "an empty file is refused");
 });
 
 console.log(`${n} LIS checks passed`);

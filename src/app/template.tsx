@@ -1,0 +1,4 @@
+// A template is re-created on every page change, so each page eases in instead of snapping.
+export default function Template({ children }: { children: React.ReactNode }) {
+  return <div className="page-in">{children}</div>;
+}

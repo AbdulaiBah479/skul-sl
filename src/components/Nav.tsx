@@ -3,6 +3,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Icon from "./Icon";
 import ThemeToggle from "./ThemeToggle";
+import { useCurrent } from "@/lib/account";
+import { toneOf } from "@/lib/accountRules";
 
 const TABS = [
   { href: "/", label: "Home", icon: "home" },
@@ -15,6 +17,7 @@ const TABS = [
 
 export default function Nav() {
   const path = usePathname();
+  const me = useCurrent();
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   return (
     <>
@@ -38,6 +41,10 @@ export default function Nav() {
           </nav>
           <Link href="/search" aria-label="Search everything" className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-card no-underline">
             <Icon name="search" />
+          </Link>
+          <Link href="/account" aria-label={me ? `Account: ${me.nick}` : "Log in or create an account"} aria-current={path.startsWith("/account") ? "page" : undefined}
+            className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-card no-underline transition-transform active:scale-95">
+            {me ? <span className="grid h-8 w-8 place-items-center rounded-full text-sm font-extrabold text-white" style={{ background: toneOf(me.nick) }} aria-hidden>{me.nick.charAt(0).toUpperCase()}</span> : <Icon name="user" />}
           </Link>
           <ThemeToggle />
         </div>

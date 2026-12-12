@@ -3,6 +3,8 @@ import Link from "next/link";
 export const metadata = { title: "More" };
 
 const ITEMS = [
+  ["/account", "👤", "Account", "Create an account, log in or switch person"],
+  ["/notes", "📓", "School notes", "Notes and files from teachers and schools"],
   ["/lis", "🧠", "Learning Intelligence", "Check-ups, rescue plans, teacher and parent views"],
   ["/progress", "📊", "My progress", "Streak, scores and notes"],
   ["/curriculum", "🗺️", "What is covered", "Topics and depth for every subject"],

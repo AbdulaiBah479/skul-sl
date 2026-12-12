@@ -4,6 +4,7 @@ import Nav from "@/components/Nav";
 import SwRegister from "@/components/SwRegister";
 import UpdateBanner from "@/components/UpdateBanner";
 import StatusBanners from "@/components/StatusBanners";
+import Toaster from "@/components/Toaster";
 
 // Runs before first paint so a saved light/dark choice never flashes the wrong colours. Static text, no user data.
 const THEME_INIT = `try{var t=localStorage.getItem("skul-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var f=localStorage.getItem("skul-fs");if(f)document.documentElement.style.setProperty("--lesson-fs",f)}catch(e){}`;
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SwRegister />
         <UpdateBanner />
         <StatusBanners />
+        <Toaster />
       </body>
     </html>
   );
