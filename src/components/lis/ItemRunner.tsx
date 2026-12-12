@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Item } from "@/lib/lis/engine";
-import { MatchGame, VisualView } from "./Visuals";
+import { MatchGame, OrderGame, VisualView } from "./Visuals";
 
 /**
  * Runs a short set of questions with immediate feedback, then calls onDone once with the number correct.
@@ -68,7 +68,7 @@ export default function ItemRunner({
   const speak = () => {
     if (!canSpeak || !cur) return;
     window.speechSynthesis.cancel();
-    const text = cur.match ? cur.q : `${cur.q}. ${cur.options.map((o, k) => `${"ABCDE"[k]}. ${o}`).join(". ")}`;
+    const text = cur.match || cur.order ? cur.q : `${cur.q}. ${cur.options.map((o, k) => `${"ABCDE"[k]}. ${o}`).join(". ")}`;
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "en-GB";
     u.rate = 0.9;
@@ -88,8 +88,9 @@ export default function ItemRunner({
         {canSpeak && <button type="button" onClick={speak} className="btn btn-ghost !min-h-[40px] shrink-0 !px-3" aria-label="Read this question aloud"><span aria-hidden>🔊</span></button>}
       </div>
       {cur.visual && <VisualView v={cur.visual} />}
+      {cur.order && <OrderGame key={i} items={cur.order.items} locked={answered} onSubmit={(ok) => choose(ok ? 0 : 1)} />}
       {cur.match && <MatchGame key={i} pairs={cur.match.pairs} locked={answered} onSubmit={(ok) => choose(ok ? 0 : 1)} />}
-      <div className="mt-3 grid gap-2" role="group" aria-label="Answer choices" hidden={!!cur.match}>
+      <div className="mt-3 grid gap-2" role="group" aria-label="Answer choices" hidden={!!cur.match || !!cur.order}>
         {cur.options.map((o, k) => {
           const right = answered && k === cur.answer;
           const wrong = answered && k === picked && k !== cur.answer;
@@ -108,7 +109,7 @@ export default function ItemRunner({
       </div>
       {answered && (
         <div className="fade-in mt-3 rounded-xl bg-soft p-3 text-sm" role="status">
-          <strong>{picked === cur.answer ? "Correct. " : cur.match ? "Not every pair was right. " : "Not quite. "}</strong>
+          <strong>{picked === cur.answer ? "Correct. " : cur.match ? "Not every pair was right. " : cur.order ? "Not in the right order. " : "Not quite. "}</strong>
           {cur.why}
         </div>
       )}

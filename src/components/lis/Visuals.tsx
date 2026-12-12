@@ -16,6 +16,29 @@ export function VisualView({ v }: { v: Visual }) {
       </svg>
     );
   }
+  if (v.kind === "plot") {
+    const R = v.range, S = 28, size = (2 * R) * S + 40, o = size / 2;
+    const px = (n: number) => o + n * S, py = (n: number) => o - n * S;
+    const nums = Array.from({ length: 2 * R + 1 }, (_, i) => i - R);
+    return (
+      <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto mt-3 w-full max-w-xs" role="img" aria-label={`A grid with an x-axis and a y-axis, each from ${-R} to ${R}, and a point marked A.`}>
+        {nums.map((n) => (
+          <g key={n}>
+            <line x1={px(n)} x2={px(n)} y1={py(-R)} y2={py(R)} stroke="var(--line)" strokeWidth={1} />
+            <line x1={px(-R)} x2={px(R)} y1={py(n)} y2={py(n)} stroke="var(--line)" strokeWidth={1} />
+            {n !== 0 && <text x={px(n)} y={o + 14} textAnchor="middle" fontSize={10} fill="var(--muted)">{n}</text>}
+            {n !== 0 && <text x={o - 5} y={py(n) + 3} textAnchor="end" fontSize={10} fill="var(--muted)">{n}</text>}
+          </g>
+        ))}
+        <line x1={px(-R)} x2={px(R)} y1={o} y2={o} stroke="var(--ink)" strokeWidth={2} />
+        <line x1={o} x2={o} y1={py(-R)} y2={py(R)} stroke="var(--ink)" strokeWidth={2} />
+        <text x={px(R) + 4} y={o + 4} fontSize={11} fill="var(--ink)">x</text>
+        <text x={o + 5} y={py(R) - 4} fontSize={11} fill="var(--ink)">y</text>
+        <circle cx={px(v.x)} cy={py(v.y)} r={6} fill="var(--accent)" />
+        <text x={px(v.x) + 9} y={py(v.y) - 8} fontSize={14} fontWeight={700} fill="var(--accent)">A</text>
+      </svg>
+    );
+  }
   const W = 340, x0 = 24, x1 = 316;
   const x = (n: number) => x0 + ((n - v.min) / (v.max - v.min)) * (x1 - x0);
   const ticks: number[] = [];
@@ -115,6 +138,52 @@ export function MatchGame({ pairs, locked, onSubmit }: { pairs: [string, string]
         <ul className="mt-3 list-disc pl-5 text-sm">
           {pairs.map(([a, b]) => <li key={a}>{a} → {b}</li>)}
         </ul>
+      )}
+    </div>
+  );
+}
+
+const PERM: Record<number, number[]> = { 3: [1, 2, 0], 4: [2, 0, 3, 1], 5: [3, 0, 4, 1, 2] };
+
+/** Tap the items in the right order. They fill numbered slots; tap a placed item to take it back out. */
+export function OrderGame({ items, locked, onSubmit }: { items: string[]; locked: boolean; onSubmit: (allRight: boolean) => void }) {
+  const show = useMemo(() => {
+    const idx = items.map((_, i) => i);
+    return (PERM[items.length] ?? [...idx].reverse()).map((i) => idx[i]);
+  }, [items]);
+  const [placed, setPlaced] = useState<number[]>([]); // original indexes, in the order the learner tapped them
+  const done = placed.length === items.length;
+  const tap = (i: number) => {
+    if (locked) return;
+    setPlaced(placed.includes(i) ? placed.filter((x) => x !== i) : [...placed, i]);
+  };
+  return (
+    <div className="mt-3">
+      <p className="text-xs text-muted">Tap the items in the right order. Tap a numbered one to take it back.</p>
+      <div className="mt-2 grid gap-2" role="group" aria-label="Items to put in order">
+        {show.map((i) => {
+          const n = placed.indexOf(i);
+          const ok = locked && n === i;
+          const bad = locked && n !== -1 && n !== i;
+          return (
+            <button key={i} type="button" onClick={() => tap(i)} aria-pressed={n !== -1}
+              className={`flex min-h-[48px] items-center gap-3 rounded-xl border-2 px-3 py-2 text-left ${ok ? "bg-good" : bad ? "bg-bad" : "bg-bg"}`}
+              style={{ borderColor: n !== -1 ? "var(--brand)" : "var(--line)" }}>
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line font-extrabold" aria-hidden>{n !== -1 ? n + 1 : ""}</span>
+              <span>{items[i]}{n !== -1 && <span className="sr-only"> (place {n + 1})</span>}</span>
+            </button>
+          );
+        })}
+      </div>
+      {!locked && (
+        <button type="button" className="btn mt-3" disabled={!done} onClick={() => onSubmit(placed.every((x, k) => x === k))}>
+          Check my order
+        </button>
+      )}
+      {locked && (
+        <ol className="mt-3 list-decimal pl-5 text-sm">
+          {items.map((t) => <li key={t}>{t}</li>)}
+        </ol>
       )}
     </div>
   );

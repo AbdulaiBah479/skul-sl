@@ -320,6 +320,27 @@ const profile = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("s
     }
     await q.getByRole("button", { name: "Check my matches" }).click();
     ok(await q.getByRole("status").filter({ hasText: "Not every pair was right" }).count() > 0, "a matching question with a wrong pair is marked wrong");
+    // graph coordinates and put-in-order questions
+    await go(q, "/lis/visual");
+    await q.getByRole("button", { name: /Graph: read coordinates/ }).click();
+    await q.getByRole("img", { name: /grid with an x-axis/ }).waitFor();
+    await q.getByRole("group", { name: "Answer choices" }).getByRole("button").first().click();
+    ok(await q.getByRole("status").filter({ hasText: /Correct|Not quite/ }).count() > 0, "a coordinate-grid question shows a picture and gives feedback");
+    await go(q, "/lis/visual");
+    await q.getByRole("button", { name: /Put in order: numbers/ }).click();
+    const grp = q.getByRole("group", { name: "Items to put in order" });
+    for (const t of ["0.125", "0.25", "0.5", "0.75"]) await grp.getByRole("button", { name: new RegExp("^" + t.replace(".", "\\.") + "$|^" + t.replace(".", "\\.") + " ") }).click();
+    await q.getByRole("button", { name: "Check my order" }).click();
+    ok(await q.getByRole("status").filter({ hasText: "Correct." }).count() > 0, "a put-in-order question marks the right order correct");
+    await q.getByRole("button", { name: "Next question" }).click();
+    for (const t of ["3/4", "1/2", "1/3", "1/4"]) await grp.getByRole("button", { name: new RegExp(t) }).click();
+    await q.getByRole("button", { name: "Check my order" }).click();
+    ok(await q.getByRole("status").filter({ hasText: "Not in the right order" }).count() > 0, "a put-in-order question with the wrong order is marked wrong");
+    // update banner: pretend the server has a newer build
+    await q.route("**/version", (r) => r.fulfill({ json: { id: "a-newer-build" } }));
+    await go(q, "/lis");
+    ok(await q.getByText("A new version is ready.").count() > 0, "the update banner appears when a newer version is published");
+    await q.unroute("**/version");
     await go(q, "/lis/demo");
     await q.getByRole("button", { name: "Turn demo mode off" }).click();
     await go(q, "/lis/head");

@@ -345,6 +345,9 @@ ok("picture and matching sets are well formed", () => {
       if (it.match) {
         assert.ok(it.match.pairs.length >= 3, "a matching question has at least three pairs");
         assert.equal(new Set(it.match.pairs.map((p) => p[1])).size, it.match.pairs.length, "partners are all different");
+      } else if (it.order) {
+        assert.ok(it.order.items.length >= 3 && it.order.items.length <= 5, "an ordering question has 3 to 5 items");
+        assert.equal(new Set(it.order.items).size, it.order.items.length, "ordering items are all different");
       } else {
         assert.ok(it.visual, "an option question has a picture");
         assert.equal(new Set(it.options).size, it.options.length, "options are all different");

@@ -1,8 +1,8 @@
 // Skul SL service worker: pages you have opened keep working with no internet.
 //  • /_next/static and icons: cache-first (they never change for a given URL)
 //  • pages: network-first, falling back to the last saved copy, then to /offline
-//  • never cached: /api/ (the AI tutor and anything personal)
-const CACHE = "skul-v6";
+//  • never cached: /api/ (the AI tutor and anything personal) and /version (the "new version" check)
+const CACHE = "skul-v7";
 const SHELL = ["/", "/offline", "/offline.html", "/learn", "/practice", "/tools", "/flashcards", "/library", "/explore", "/courses", "/more", "/lis", "/lis/diagnostic", "/lis/profile", "/lis/map", "/lis/habits", "/lis/plan", "/lis/mock", "/lis/work", "/lis/school", "/lis/visual", "/lis/demo", "/lis/head", "/lis/report", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -28,7 +28,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // external APIs (Wikipedia etc.) go straight to the network
-  if (url.pathname.startsWith("/api/")) return;
+  if (url.pathname.startsWith("/api/") || url.pathname === "/version") return; // never cached: the version check must always reach the server
 
   if (url.pathname.startsWith("/_next/static/") || /^\/(icon[a-z0-9-]*|apple-touch-icon)\.(png|svg)$/.test(url.pathname)) {
     event.respondWith(

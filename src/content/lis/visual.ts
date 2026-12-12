@@ -23,6 +23,14 @@ const line = (min: number, max: number, step: number, mark: number, wrong: strin
   answer: 0,
   why,
 });
+const plot = (x: number, y: number, wrong: string[], why: string): Item => ({
+  q: "What are the coordinates of point A?",
+  visual: { kind: "plot", x, y, range: 5 },
+  options: [`(${x}, ${y})`, ...wrong],
+  answer: 0,
+  why,
+});
+const order = (q: string, items: string[], why: string): Item => ({ q, options: [], answer: 0, why, order: { items } });
 const match = (q: string, pairs: [string, string][], why: string): Item => ({ q, options: [], answer: 0, why, match: { pairs } });
 
 export const VISUAL_SETS: VisualSet[] = [
@@ -71,4 +79,38 @@ export const VISUAL_SETS: VisualSet[] = [
     ],
   },
 ];
+VISUAL_SETS.push(
+  {
+    id: "plot-coords", obj: "m-coordinates", title: "Graph: read coordinates", blurb: "Go along x first, then up or down y.",
+    items: [
+      plot(3, 2, ["(2, 3)", "(-3, 2)", "(3, -2)"], "Go 3 along the x-axis, then 2 up the y-axis, so the point is (3, 2). x always comes first."),
+      plot(-2, 4, ["(2, 4)", "(4, -2)", "(-4, 2)"], "Go 2 to the left (x = -2), then 4 up (y = 4), so the point is (-2, 4)."),
+      plot(-3, -1, ["(3, 1)", "(-1, -3)", "(3, -1)"], "Go 3 to the left and 1 down, so the point is (-3, -1)."),
+    ],
+  },
+  {
+    id: "order-numbers", obj: "m-decimals", title: "Put in order: numbers", blurb: "Tap from the smallest to the largest.",
+    items: [
+      order("Put these decimals in order, smallest first.", ["0.125", "0.25", "0.5", "0.75"], "Compare place by place: 0.125 < 0.25 < 0.5 < 0.75. Writing them as 0.125, 0.250, 0.500, 0.750 makes it easier to see."),
+      order("Put these fractions in order, smallest first.", ["1/4", "1/3", "1/2", "3/4"], "As decimals they are 0.25, 0.33, 0.5 and 0.75. A bigger bottom number with the same top number means a smaller piece."),
+      order("Put these numbers in order, smallest first.", ["-7", "-2", "0", "5"], "On a number line, numbers further left are smaller. -7 is the furthest left, then -2, then 0, then 5."),
+    ],
+  },
+  {
+    id: "order-equation", obj: "m-equations", title: "Put in order: solving equations", blurb: "Tap the steps in the order you would do them.",
+    items: [
+      order("Solve 2x + 3 = 11. Put the steps in order.", ["Subtract 3 from both sides", "Now 2x = 8", "Divide both sides by 2", "So x = 4"], "Undo the + 3 first, then undo the × 2. Do the same to both sides each time."),
+      order("Solve 3x - 4 = 14. Put the steps in order.", ["Add 4 to both sides", "Now 3x = 18", "Divide both sides by 3", "So x = 6"], "Undo the - 4 by adding 4, then undo the × 3 by dividing by 3."),
+      order("Solve x/2 + 1 = 5. Put the steps in order.", ["Subtract 1 from both sides", "Now x/2 = 4", "Multiply both sides by 2", "So x = 8"], "Undo the + 1 first, then undo the ÷ 2 by multiplying by 2."),
+    ],
+  },
+  {
+    id: "order-water", obj: "s-water", title: "Put in order: water", blurb: "Tap the steps in the order they happen.",
+    items: [
+      order("Put the water cycle in order.", ["Water evaporates from the sea", "Vapour cools and condenses into clouds", "Rain falls", "Water runs back to rivers and the sea"], "The Sun heats water, it rises as vapour, cools into clouds, falls as rain and flows back to the sea."),
+      order("Put the steps for making water safe to drink in order.", ["Collect the water", "Filter out the dirt", "Boil it", "Cool it and keep it in a clean, covered container"], "Remove the dirt first, then boil to kill germs, then store it safely so it does not get dirty again."),
+      order("Put these in order as ice is heated.", ["Ice is a solid", "Heat makes it melt into water", "More heat makes the water boil", "The steam is a gas"], "Solid, then liquid, then gas: the state changes as heat is added."),
+    ],
+  },
+);
 export const getVisualSet = (id: string) => VISUAL_SETS.find((s) => s.id === id);

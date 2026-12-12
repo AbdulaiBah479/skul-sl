@@ -31,11 +31,16 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "geolocation=(), microphone=(), camera=(), payment=(), usb=(), bluetooth=(), serial=(), interest-cohort=()" },
 ];
 
+// One id per build. The app compares it with /version so an open tab can tell the person a newer version is live.
+const BUILD_ID = Date.now().toString(36);
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  env: { NEXT_PUBLIC_BUILD_ID: BUILD_ID },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      { source: "/version", headers: [{ key: "Cache-Control", value: "no-store" }] },
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Service-Worker-Allowed", value: "/" }] },
       { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
     ];

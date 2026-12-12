@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import SwRegister from "@/components/SwRegister";
+import UpdateBanner from "@/components/UpdateBanner";
 import StatusBanners from "@/components/StatusBanners";
 
 // Runs before first paint so a saved light/dark choice never flashes the wrong colours. Static text, no user data.
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <SwRegister />
+        <UpdateBanner />
         <StatusBanners />
       </body>
     </html>
