@@ -50,6 +50,10 @@ main#main:has(.los) { max-width: none; padding: 0; margin: 0; }
 @media (max-width: 560px) { .los .los-top .los-brand span { display: none; } }
 @media (min-width: 900px) { .los .los-top .los-brand { display: none; } }
 
+.los .who { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%; background: var(--navy); font-size: 0.75rem; font-weight: 700; }
+.los .los-top a.who { color: #fff; }
+@media (max-width: 420px) { .los .los-top { gap: 8px; padding-inline: 10px; } .los .roles a { padding: 6px 8px; } }
+
 /* surfaces */
 .los .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: 0 1px 2px rgb(16 27 53 / 0.04), 0 6px 20px rgb(16 27 53 / 0.04); }
 .los a.card { display: block; color: var(--ink); transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s; }

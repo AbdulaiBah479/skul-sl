@@ -18,6 +18,7 @@ export function Logo({ size = 30 }: { size?: number }) {
 }
 
 const PATHS: Record<string, string> = {
+  user: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.500-6 8-6s8 2 8 6",
   home: "M4 11l8-7 8 7M6 10v10h12V10",
   map: "M6 4a2 2 0 100 4 2 2 0 000-4zM18 16a2 2 0 100 4 2 2 0 000-4zM6 8v4a4 4 0 004 4h6",
   rescue: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8zM6 6l3 3M18 6l-3 3M6 18l3-3M18 18l-3-3",

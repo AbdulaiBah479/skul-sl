@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Glyph, Logo } from "./ui";
+import { useCurrent } from "@/lib/account";
+import { Glyph, Logo, initials, useMounted } from "./ui";
 
 const STUDENT = [
   { href: "/learnos", label: "Home", icon: "home" },
@@ -19,6 +20,8 @@ const ROLES = [
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  const signedIn = useCurrent();
+  const me = useMounted() ? signedIn : null;
   const role = ROLES.slice(1).find((r) => path.startsWith(r.href))?.label ?? "Student";
   const on = (href: string) => (href === "/learnos" ? path === href || path.startsWith("/learnos/topic") : path.startsWith(href));
   const link = (t: { href: string; label: string; icon: string }) => (
@@ -36,6 +39,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <nav aria-label="Student">
           <p className="eyebrow">Student</p>
           {STUDENT.map(link)}
+        </nav>
+        <nav aria-label="Account">
+          <p className="eyebrow">Account</p>
+          {link({ href: "/learnos/account", label: me ? me.nick : "Log in or sign up", icon: "user" })}
         </nav>
         <nav aria-label="School and family">
           <p className="eyebrow">School and family</p>
@@ -57,6 +64,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               </Link>
             ))}
           </nav>
+          <Link href="/learnos/account" className="who" aria-label={me ? `Account: ${me.nick}` : "Log in or create an account"}>
+            {me ? initials(me.nick) : <Glyph name="user" />}
+          </Link>
         </header>
         <div className="los-body">{children}</div>
       </div>

@@ -145,8 +145,31 @@ await go("/learnos");
 await click("Reset the demonstration");
 ok(await has("difficulty with algebra"), "reset returns to the start");
 
+// accounts, made from inside LearnOS
+await go("/learnos/account");
+const field = (label) => page.getByLabel(label);
+await field("Nickname (not your full name)").fill("Sia");
+await field("4-digit PIN (optional)").fill("1234");
+await click("Create my account");
+ok(await has("Welcome back, Sia"), "a new learner lands on a dashboard with their name");
+await go("/learnos/account");
+await click("Log out");
+await page.getByRole("button", { name: "Teacher", exact: true }).click();
+await field("Nickname (not your full name)").fill("Mr Cole");
+await click("Create my account");
+ok(await has("Teacher dashboard"), "a new teacher lands on the teacher view");
+await go("/learnos/account");
+await click("Log out");
+await page.getByRole("group", { name: "Create an account or log in" }).getByRole("button", { name: "Log in" }).click();
+await field("PIN for Sia").fill("0000");
+await click("Log in as Sia");
+ok(await has("That PIN is not right"), "a wrong PIN is refused");
+await field("PIN for Sia").fill("1234");
+await click("Log in as Sia");
+ok(await has("Welcome back, Sia"), "the right PIN logs in");
+
 await page.setViewportSize({ width: 390, height: 844 });
-for (const p of ["/learnos", "/learnos/rescue", "/learnos/curriculum", "/learnos/teacher", "/learnos/intelligence", "/learnos/teacher/aminata-kamara", "/learnos/assess"]) {
+for (const p of ["/learnos", "/learnos/account", "/learnos/rescue", "/learnos/curriculum", "/learnos/teacher", "/learnos/intelligence", "/learnos/teacher/aminata-kamara", "/learnos/assess"]) {
   await go(p);
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   ok(wide <= 0, `no sideways scrolling on a phone: ${p}${wide > 0 ? ` (+${wide}px)` : ""}`);
