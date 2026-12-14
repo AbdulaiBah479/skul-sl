@@ -1,0 +1,152 @@
+/* LearnOS design system. Everything is scoped to .los so Skul SL is untouched. */
+main#main:has(.los) { max-width: none; padding: 0; margin: 0; }
+.page-in:has(.los) { animation: none; }
+
+.los {
+  --navy: #101b35; --blue: #315ede; --blue-2: #557bff; --bg: #f6f8fc; --card: #ffffff;
+  --ink: #17243b; --muted: #55627a; --line: #e4e9f3; --soft: #eef2fc;
+  --green: #19a779; --green-ink: #0b6e4c; --green-bg: #e6f6ef;
+  --amber: #f3a83b; --amber-ink: #85500a; --amber-bg: #fdf1dd;
+  --red: #d95757; --red-ink: #a83434; --red-bg: #fcebeb;
+  color-scheme: light; color: var(--ink); background: var(--bg);
+  font-family: var(--font-los), Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px; line-height: 1.55; min-height: 100vh; -webkit-font-smoothing: antialiased;
+}
+.los h1, .los h2, .los h3 { letter-spacing: -0.018em; line-height: 1.25; margin: 0; }
+.los h1 { font-size: clamp(1.45rem, 1.1rem + 1.4vw, 2rem); font-weight: 700; }
+.los h2 { font-size: 1.08rem; font-weight: 650; }
+.los h3 { font-size: 0.97rem; font-weight: 600; }
+.los p { margin: 0; }
+.los ul, .los ol { margin: 0; padding: 0; list-style: none; }
+.los a { color: var(--blue); text-decoration: none; }
+.los :focus-visible { outline: 3px solid var(--blue-2); outline-offset: 2px; }
+.los .muted { color: var(--muted); }
+.los .small { font-size: 0.84rem; }
+.los .eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+
+/* shell */
+.los-shell { display: grid; grid-template-columns: 1fr; min-height: 100vh; }
+.los-side { display: none; }
+.los-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: rgb(255 255 255 / 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.los-body { width: 100%; max-width: 1120px; margin: 0 auto; padding: 20px 16px 110px; }
+.los-tabs { position: fixed; inset: auto 0 0 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--card); border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.los .los-tabs a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 10px; color: var(--muted); font-size: 0.7rem; font-weight: 600; }
+.los .los-tabs a[aria-current="page"] { color: var(--blue); background: var(--soft); }
+@media (min-width: 900px) {
+  .los-shell { grid-template-columns: 244px minmax(0, 1fr); }
+  .los-side { display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--navy); color: #fff; padding: 20px 14px; }
+  .los-tabs { display: none; }
+  .los-body { padding: 28px 32px 56px; }
+}
+.los .los-side a { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 10px; color: #c3cce0; font-weight: 550; font-size: 0.92rem; transition: background 0.15s, color 0.15s; }
+.los .los-side a:hover { background: rgb(255 255 255 / 0.07); color: #fff; }
+.los .los-side a[aria-current="page"] { background: var(--blue); color: #fff; }
+.los .los-side .eyebrow { color: #9aa7c4; margin: 18px 12px 6px; }
+.los .los-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 750; font-size: 1.12rem; letter-spacing: -0.02em; color: var(--ink); }
+.los .los-side .los-brand { color: #fff; padding: 0 8px; }
+.los .roles { margin-left: auto; display: flex; gap: 2px; padding: 3px; background: var(--soft); border-radius: 999px; }
+.los .roles a { padding: 6px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 650; color: var(--muted); }
+.los .roles a[aria-current="true"] { background: var(--card); color: var(--navy); box-shadow: 0 1px 3px rgb(16 27 53 / 0.14); }
+@media (max-width: 560px) { .los .los-top .los-brand span { display: none; } }
+@media (min-width: 900px) { .los .los-top .los-brand { display: none; } }
+
+/* surfaces */
+.los .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: 0 1px 2px rgb(16 27 53 / 0.04), 0 6px 20px rgb(16 27 53 / 0.04); }
+.los a.card { display: block; color: var(--ink); transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s; }
+.los a.card:hover { transform: translateY(-2px); border-color: #c5d2f5; box-shadow: 0 10px 28px rgb(16 27 53 / 0.1); }
+.los .card.navy { background: linear-gradient(140deg, #101b35 0%, #1b2e5c 100%); border-color: transparent; color: #fff; }
+.los .card.navy .muted, .los .card.navy .eyebrow { color: #bcc8e4; }
+.los .card.tint { background: var(--soft); border-color: #d9e2fa; }
+.los .grid { display: grid; gap: 14px; }
+@media (min-width: 700px) { .los .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .los .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .los .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 699px) { .los .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .los .split { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); align-items: start; } }
+.los .stack { display: flex; flex-direction: column; gap: 14px; }
+.los .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.los .between { justify-content: space-between; }
+
+/* controls */
+.los .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 11px; border: 1px solid transparent; background: var(--blue); color: #fff; font: inherit; font-weight: 650; cursor: pointer; transition: background 0.15s, transform 0.1s; }
+.los a.btn { color: #fff; }
+.los .btn:hover { background: #2a50c2; }
+.los .btn:active { transform: scale(0.98); }
+.los .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.los .btn.ghost { background: var(--card); color: var(--navy); border-color: var(--line); }
+.los .btn.ghost:hover { background: var(--soft); }
+.los .btn.light { background: #fff; color: var(--navy); }
+.los .btn.light:hover { background: #e8eeff; }
+.los a.btn.ghost, .los a.btn.light { color: var(--navy); }
+.los .input { width: 100%; min-height: 46px; padding: 0 14px; border-radius: 11px; border: 1px solid #c9d2e6; background: #fff; color: var(--ink); font: inherit; }
+.los .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.los .seg button { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--muted); font: inherit; font-size: 0.85rem; font-weight: 650; cursor: pointer; }
+.los .seg button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+/* answers */
+.los .opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 10px 14px; text-align: left; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font: inherit; cursor: pointer; transition: border-color 0.12s, background 0.12s; }
+.los .opt:hover:not(:disabled) { border-color: var(--blue-2); background: #f8faff; }
+.los .opt:disabled { cursor: default; }
+.los .opt .key { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 8px; background: var(--soft); font-size: 0.8rem; font-weight: 700; color: var(--navy); }
+.los .opt[aria-pressed="true"] { border-color: var(--blue); background: #f1f5ff; }
+.los .opt[aria-pressed="true"] .key { background: var(--blue); color: #fff; }
+.los .opt.right { border-color: var(--green); background: var(--green-bg); }
+.los .opt.wrong { border-color: var(--red); background: var(--red-bg); }
+.los .note { border-radius: 12px; padding: 12px 14px; background: var(--soft); }
+.los .note.good { background: var(--green-bg); color: var(--green-ink); }
+.los .note.warn { background: var(--amber-bg); color: var(--amber-ink); }
+.los .note.bad { background: var(--red-bg); color: var(--red-ink); }
+
+/* status and progress */
+.los .pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; background: var(--soft); color: var(--muted); }
+.los .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.los .pill.mastered, .los .pill.ontrack { background: var(--green-bg); color: var(--green-ink); }
+.los .pill.developing { background: var(--amber-bg); color: var(--amber-ink); }
+.los .pill.support { background: var(--red-bg); color: var(--red-ink); }
+.los .pill.plain::before { display: none; }
+.los .bar { height: 8px; border-radius: 999px; background: #e7ecf7; overflow: hidden; }
+.los .bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--blue), var(--blue-2)); transition: width 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); animation: los-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.los .bar.green i { background: var(--green); }
+.los .bar.amber i { background: var(--amber); }
+@keyframes los-grow { from { width: 0; } }
+.los .avatar { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 700; font-size: 0.85rem; }
+
+/* journey and stepper */
+.los .journey { display: flex; gap: 0; overflow-x: auto; padding: 6px 2px 4px; }
+.los .journey li { position: relative; flex: 1 0 104px; text-align: center; }
+.los .journey li::before { content: ""; position: absolute; top: 17px; left: -50%; width: 100%; height: 2px; background: #d5ddef; }
+.los .journey li:first-child::before { display: none; }
+.los .journey .node { position: relative; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; margin: 0 auto 8px; border-radius: 50%; border: 2px solid #c9d3ea; background: #fff; font-weight: 700; color: var(--muted); }
+.los .journey .mastered .node, .los .journey .ontrack .node { background: var(--green); border-color: var(--green); color: #fff; }
+.los .journey .developing .node { border-color: var(--amber); background: var(--amber-bg); color: var(--amber-ink); }
+.los .journey .support .node { border-color: var(--red); background: var(--red-bg); color: var(--red-ink); }
+.los .stepper { display: flex; gap: 4px; }
+.los .stepper li { flex: 1; min-width: 0; }
+.los .stepper i { display: block; height: 5px; border-radius: 99px; background: #dde4f4; margin-bottom: 6px; transition: background 0.3s; }
+.los .stepper .done i { background: var(--green); }
+.los .stepper .now i { background: var(--blue); }
+.los .stepper span { display: block; font-size: 0.7rem; font-weight: 650; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.los .stepper .now span { color: var(--blue); }
+@media (max-width: 640px) { .los .stepper span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+
+@media (max-width: 640px) {
+  .los .journey { flex-direction: column; gap: 10px; overflow: visible; }
+  .los .journey li { flex: none; display: grid; grid-template-columns: 36px 1fr; column-gap: 12px; text-align: left; align-items: center; }
+  .los .journey li::before { top: -10px; left: 17px; width: 2px; height: 10px; }
+  .los .journey .node { grid-row: span 3; margin: 0; }
+}
+
+/* tables */
+.los .scroll { overflow-x: auto; }
+.los table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.los th { text-align: left; font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.los td { padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.los tbody tr:hover { background: #f8faff; }
+
+/* motion */
+.los .rise { animation: los-rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes los-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.los .pop { animation: los-pop 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+@keyframes los-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.los .skel { border-radius: 16px; background: linear-gradient(100deg, #e9eef8 30%, #f5f7fd 50%, #e9eef8 70%); background-size: 200% 100%; animation: los-shine 1.2s linear infinite; }
+@keyframes los-shine { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .los *, .los *::before { animation: none !important; transition: none !important; } }
+@media print { .los-side, .los-top, .los-tabs, .los .no-print { display: none !important; } .los-shell { display: block; } .los .card { box-shadow: none; break-inside: avoid; } }

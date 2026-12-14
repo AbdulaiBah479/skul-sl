@@ -14,6 +14,7 @@ const axeSource = (() => {
 
 const BASE = process.env.BASE || "http://localhost:3200";
 const PAGES = [
+  "/learnos", "/learnos/curriculum", "/learnos/rescue", "/learnos/assess", "/learnos/assess/maths-check", "/learnos/intelligence", "/learnos/teacher", "/learnos/teacher/aminata-kamara", "/learnos/parent", "/learnos/admin", "/learnos/topic/fractions", "/learnos/topic/comprehension",
   "/", "/learn", "/learn/sss", "/learn/sss/biology", "/learn/sss/biology/the-building-blocks-of-molecules", "/learn/sss/maths/quadratics",
   "/learn/primary/maths/place-value", "/learn/uni", "/practice", "/flashcards", "/tools", "/tools/wassce", "/tools/gpa", "/tools/target",
   "/tools/timer", "/tools/planner", "/tools/calculator", "/tutor", "/library", "/courses", "/explore", "/trivia", "/university", "/more",
@@ -48,7 +49,7 @@ async function audit(p, scheme) {
   }
 }
 
-const LIST = process.env.ONLY === "lis" ? PAGES.filter((x) => x.startsWith("/lis")) : PAGES;
+const LIST = process.env.ONLY === "lis" ? PAGES.filter((x) => x.startsWith(process.env.PREFIX || "/lis")) : PAGES;
 for (const scheme of ["light", "dark"]) {
   for (const p of LIST) {
     const violations = await audit(p, scheme);

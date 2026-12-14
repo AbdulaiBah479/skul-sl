@@ -19,6 +19,7 @@ export default function Nav() {
   const path = usePathname();
   const me = useCurrent();
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+  if (path.startsWith("/learnos")) return null; // LearnOS brings its own navigation
   return (
     <>
       <header className="no-print sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur-md">
