@@ -43,7 +43,8 @@ async function run(questions, { wrong = false, silent = false } = {}) {
 await go("/learnos");
 ok(await has("Your Learning Rescue"), "dashboard shows the Learning Rescue card");
 ok(await has("Your Learning Journey"), "dashboard shows the learning journey");
-ok((await page.getByRole("link", { name: "Skul SL home" }).count()) === 0, "Skul SL navigation is hidden on LearnOS");
+ok((await page.getByRole("navigation", { name: "Main", exact: true }).count()) === 0, "Skul SL header menu is replaced by LearnOS navigation");
+ok((await page.getByRole("link", { name: "Skul SL home" }).count()) > 0, "LearnOS has a way back to Skul SL");
 await shot("01-dashboard");
 
 await page.getByRole("link", { name: "Start Learning Rescue" }).click();

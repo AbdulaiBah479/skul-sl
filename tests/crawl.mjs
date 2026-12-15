@@ -20,6 +20,7 @@ for (const p of START) {
   where = p;
   await page.goto(BASE + p, { waitUntil: "networkidle" });
   for (const h of await page.locator('a[href^="/"]').evaluateAll((a) => a.map((x) => x.getAttribute("href")))) links.add(h.split("#")[0]);
+  if (p !== "/tutor") for (const box of await page.locator('input[type=text]:visible, input:not([type]):visible, textarea:visible').all()) await box.fill("test").catch(() => {});
   const count = p === "/tutor" ? 0 : Math.min(await page.locator("button:visible").count(), 40); // the tutor page would spend the AI quota
   for (let i = 0; i < count; i++) {
     if (new URL(page.url()).pathname !== p) await page.goto(BASE + p, { waitUntil: "networkidle" });

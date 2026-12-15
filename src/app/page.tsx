@@ -43,6 +43,15 @@ export default function Home() {
 
       <ContinueCard />
 
+      <Link href="/learnos" className="card flex items-center gap-4 p-4 no-underline hover:border-brand">
+        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-soft text-3xl" aria-hidden>📓</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-lg font-extrabold leading-tight">LearnOS: Learning Rescue</span>
+          <span className="block text-sm text-muted">Find the missing idea behind your mistakes. Student, teacher, parent and school views.</span>
+        </span>
+        <Icon name="arrow" className="shrink-0" />
+      </Link>
+
       <Link href="/lis" className="card flex items-center gap-4 p-4 no-underline hover:border-brand">
         <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-soft text-3xl" aria-hidden>🧠</span>
         <span className="min-w-0 flex-1">

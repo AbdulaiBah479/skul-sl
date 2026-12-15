@@ -15,6 +15,7 @@ const TOOLS = [
   ["/tools", "Study tools", "WASSCE calculator, timer, planner and more."],
   ["/library", "Textbook library", "Free books and resources."],
   ["/learnos/school", "School notes", "Upload and download class notes."],
+  ["/", "Skul SL home", "Back to the full learning app."],
 ];
 
 export default function Page() {

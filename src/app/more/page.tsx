@@ -5,6 +5,7 @@ export const metadata = { title: "More" };
 const ITEMS = [
   ["/account", "👤", "Account", "Create an account, log in or switch person"],
   ["/notes", "📓", "School notes", "Notes and files from teachers and schools"],
+  ["/learnos", "📓", "LearnOS", "Learning Rescue, teacher, parent and school views, school library"],
   ["/lis", "🧠", "Learning Intelligence", "Check-ups, rescue plans, teacher and parent views"],
   ["/progress", "📊", "My progress", "Streak, scores and notes"],
   ["/curriculum", "🗺️", "What is covered", "Topics and depth for every subject"],

@@ -57,6 +57,7 @@ export default function Dashboard() {
       <nav className="row no-print" aria-label="Quick links">
         <Link className="btn ghost" href="/learnos/school">Upload notes · Library</Link>
         <Link className="btn ghost" href="/learnos/tools">AI tutor and all tools</Link>
+        <Link className="btn ghost" href="/">Skul SL home</Link>
       </nav>
 
       <section className="card navy rise" aria-labelledby="rescue-h" style={{ padding: 24 }}>

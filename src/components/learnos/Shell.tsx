@@ -54,6 +54,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           {ROLES.slice(1).map(link)}
           {link({ href: "/learnos/school", label: "Library", icon: "map" })}
           {link({ href: "/learnos/tools", label: "AI tutor and tools", icon: "spark" })}
+          <Link href="/"><Glyph name="home" />Skul SL home</Link>
         </nav>
         <p className="small" style={{ marginTop: "auto", padding: "14px 12px 0", color: "#9aa7c4" }}>
           Competition prototype. Sample data. Works on this device.
@@ -79,7 +80,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       </div>
       {role === "Student" && (
         <nav className="los-tabs no-print" aria-label="Sections">
-          {STUDENT.map(link)}
+          {STUDENT.slice(0, 4).map(link)}
+          {link({ href: "/learnos/tools", label: "Tools", icon: "spark" })}
         </nav>
       )}
     </div>
