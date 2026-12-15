@@ -81,7 +81,7 @@ export default function Tutor() {
       <div className="mt-4 grid gap-3" aria-live="polite">
         {msgs.map((m, i) => (
           <div key={i} className={`rounded-2xl p-3 ${m.role === "user" ? "ml-8 bg-brand text-brand-ink" : "mr-8 card"}`}>
-            <p className="whitespace-pre-wrap">{m.content}</p>
+            <p className="whitespace-pre-wrap">{m.content.replace(/\*\*|^#{1,6} |^---$|`/gm, "")}</p>
             {m.hits && m.hits.length > 0 && (
               <ul className="mt-2 grid gap-2">
                 {m.hits.map((h) => (
