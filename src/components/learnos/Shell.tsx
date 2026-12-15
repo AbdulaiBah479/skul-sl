@@ -53,6 +53,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <p className="eyebrow">School and family</p>
           {ROLES.slice(1).map(link)}
           {link({ href: "/learnos/school", label: "Library", icon: "map" })}
+          {link({ href: "/learnos/tools", label: "AI tutor and tools", icon: "spark" })}
         </nav>
         <p className="small" style={{ marginTop: "auto", padding: "14px 12px 0", color: "#9aa7c4" }}>
           Competition prototype. Sample data. Works on this device.

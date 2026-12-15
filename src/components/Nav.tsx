@@ -28,6 +28,7 @@ export default function Nav() {
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-base text-brand-ink" aria-hidden>🇸🇱</span>
             Skul SL
           </Link>
+          <Link href="/learnos" className="rounded-lg border border-line px-3 py-2 text-sm font-bold no-underline">LearnOS</Link>
           <nav aria-label="Main" className="mr-2 hidden gap-1 sm:flex">
             {TABS.map((t) => (
               <Link

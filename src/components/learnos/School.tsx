@@ -39,7 +39,7 @@ export default function School() {
       </div>
 
       {!staff && (
-        <p className="card tint">Teachers and school leaders can add notes and set up the school. <Link href="/learnos/account" style={{ textDecoration: "underline" }}>Log in or create an account</Link>.</p>
+        <p className="card tint">Anyone can upload a file from this device below. Sign in as a school leader to set up the school. <Link href="/learnos/account" style={{ textDecoration: "underline" }}>Log in or create an account</Link>.</p>
       )}
 
       {leader && (
@@ -56,7 +56,7 @@ export default function School() {
         </section>
       )}
 
-      {staff && <Upload classes={p.classes} school={p.name} author={me!.nick} />}
+      <Upload classes={p.classes} school={p.name} author={me?.nick ?? "Guest"} />
 
       <section className="card" aria-labelledby="lib-h">
         <h2 id="lib-h">Library</h2>
@@ -69,7 +69,7 @@ export default function School() {
         {!ready ? <p className="muted">Loading…</p> : shown.length === 0 ? (
           <p className="muted">{notes.length ? "Nothing matches." : "No school notes yet. A teacher's first upload appears here."}</p>
         ) : (
-          <ul className="stack" style={{ gap: 8 }}>{shown.map((n) => <Item key={n.id} n={n} canDelete={!!staff} />)}</ul>
+          <ul className="stack" style={{ gap: 8 }}>{shown.map((n) => <Item key={n.id} n={n} canDelete={!!staff || n.author === (me?.nick ?? "Guest")} />)}</ul>
         )}
         <p style={{ marginTop: 14 }}><Link className="btn ghost" href="/library">Open the textbook library</Link></p>
       </section>

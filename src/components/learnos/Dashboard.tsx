@@ -53,6 +53,11 @@ export default function Dashboard() {
         <Sample />
       </div>
 
+      <nav className="row no-print" aria-label="Quick links">
+        <Link className="btn ghost" href="/learnos/school">Upload notes · Library</Link>
+        <Link className="btn ghost" href="/learnos/tools">AI tutor and all tools</Link>
+      </nav>
+
       <section className="card navy rise" aria-labelledby="rescue-h" style={{ padding: 24 }}>
         <p className="eyebrow">Learning Rescue · your next step</p>
         <h2 id="rescue-h" style={{ fontSize: "1.5rem", margin: "6px 0 8px" }}>Your Learning Rescue</h2>
