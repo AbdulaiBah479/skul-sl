@@ -7,6 +7,8 @@ import * as M from "@/lib/learnos/model";
 import { resetDemo, update, useLearn } from "@/lib/learnos/store";
 import { toast } from "@/lib/toast";
 import LessonBody, { lessonText } from "./LessonBody";
+import TimeMachine from "./TimeMachine";
+import { mistakeFor } from "@/content/learnos/mistakes";
 import Quiz from "./Quiz";
 import { Glyph, Pill, Sample, Skeleton, download, useMounted } from "./ui";
 
@@ -106,6 +108,7 @@ export default function Rescue() {
           </h2>
           <p className="muted">This is a possible cause, based on a few answers. A teacher can confirm it.</p>
         </section>
+        <TimeMachine s={s} />
         {PREREQUISITES.map((id) => {
           const f = M.finding(s, id);
           return (
@@ -126,6 +129,7 @@ export default function Rescue() {
                       <strong>{dq.prompt}</strong>
                       <p className="small">Your answer: {M.readable(dq, a.given)} · Correct answer: {M.rightAnswer(dq)}</p>
                       <p className="small">{dq.explain}</p>
+                      {!a.ok && mistakeFor(dq.id, a.given) && <p className="hand slip">{mistakeFor(dq.id, a.given)}</p>}
                     </li>
                   );
                 })}

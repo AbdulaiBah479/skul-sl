@@ -36,6 +36,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <Link href="/learnos" className="los-brand" style={{ padding: "0 8px" }}>
           <Logo /> LearnOS
         </Link>
+        <p className="book-label">
+          <span>Name: <b className="hand">{me?.nick ?? "Aminata"}</b></span>
+          <span>Class: <b className="hand">{me?.cls || "JSS3"}</b></span>
+          <span>Subject: <b className="hand">Maths</b></span>
+        </p>
         <nav aria-label="Student">
           <p className="eyebrow">Student</p>
           {STUDENT.map(link)}

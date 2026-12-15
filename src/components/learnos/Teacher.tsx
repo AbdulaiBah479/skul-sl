@@ -7,6 +7,7 @@ import * as M from "@/lib/learnos/model";
 import { useLearn } from "@/lib/learnos/store";
 import { toast } from "@/lib/toast";
 import { supportSummary } from "./Rescue";
+import { MISTAKES, mistakeFor } from "@/content/learnos/mistakes";
 import { Bar, Glyph, Pill, Sample, Skeleton, download, initials, useMounted } from "./ui";
 
 export function TeacherHome() {
@@ -175,6 +176,15 @@ export function LearnerProfile({ id }: { id: string }) {
           </ul>
         )}
       </section>
+      {l.live && Object.entries(s.answers).some(([id, a]) => !a.ok && MISTAKES[id]?.[Number(a.given)]) && (
+        <section className="card">
+          <h2>Mistakes noticed</h2>
+          <p className="small muted">Likely slips, read from the wrong answers chosen on this device.</p>
+          <ul className="stack" style={{ gap: 6, marginTop: 8 }}>
+            {[...new Set(Object.entries(s.answers).filter(([, a]) => !a.ok).map(([id, a]) => mistakeFor(id, a.given)).filter(Boolean))].map((m) => <li key={m} className="hand slip">{m}</li>)}
+          </ul>
+        </section>
+      )}
       {sum && (
         <section className="card">
           <h2>Activities completed</h2>

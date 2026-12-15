@@ -4,6 +4,7 @@ import { CONCEPTS, PATH, PREREQUISITES } from "../src/content/learnos/rescue";
 import { ASSESSMENTS, TOPICS } from "../src/content/learnos/curriculum";
 import type { Question } from "../src/content/learnos/types";
 import * as M from "../src/lib/learnos/model";
+import { MISTAKES } from "../src/content/learnos/mistakes";
 
 let n = 0;
 const check = (name: string, f: () => void) => { f(); n++; console.log("  ✓ " + name); };
@@ -101,6 +102,16 @@ check("the demonstration learner's row follows her real answers", () => {
 check("every prerequisite named by a topic is a rescue idea or plain English topic", () => {
   assert.equal(PREREQUISITES.length, 4);
   assert.equal(TOPICS.filter((t) => t.concept).length, 5);
+});
+
+check("every mistake note belongs to a real wrong option, and every diagnostic question has one", () => {
+  const qs = PATH.flatMap((c) => { const x = CONCEPTS[c]; return [...x.diagnostic, ...x.practice, ...x.verify.flat()]; });
+  for (const [id, notes] of Object.entries(MISTAKES)) {
+    const q = qs.find((v) => v.id === id);
+    assert.ok(q && q.kind === "mc", id);
+    for (const k of Object.keys(notes)) assert.ok(q.options[Number(k)] !== undefined && Number(k) !== q.answer, `${id} option ${k}`);
+  }
+  for (const c of PATH) for (const q of CONCEPTS[c].diagnostic) assert.ok(MISTAKES[q.id], q.id);
 });
 
 console.log(`\nLearnOS: ${n} checks passed`);

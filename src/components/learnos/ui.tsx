@@ -6,7 +6,7 @@ import { STATUS_LABEL, type Status } from "@/lib/learnos/model";
 export function Logo({ size = 30 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-      <rect width="32" height="32" rx="9" fill="#315EDE" />
+      <rect width="32" height="32" rx="9" fill="#1f459c" />
       <path d="M9 8v15h14" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M9 23l7-7 7-6" fill="none" stroke="#a9bdff" strokeWidth="1.8" strokeLinecap="round" />
       <circle cx="9" cy="8" r="2.8" fill="#fff" />

@@ -57,6 +57,8 @@ await shot("03-diagnose");
 for (const q of diag) await run([q], { wrong: q.id.startsWith("f-") });
 ok(await has("may be affected by your understanding of fractions"), "step 3 names fractions as a possible cause");
 ok(await has("Observed:"), "the report separates what was observed from a possible cause");
+ok(await has("Rewinding to where it may have started: Class 4 to 6"), "the time machine rewinds to fractions");
+ok(await has("You multiplied the two fractions instead of adding them"), "the mistake detective names the slip");
 await shot("04-gap-report");
 await click("Start the lesson");
 

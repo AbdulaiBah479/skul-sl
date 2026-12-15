@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Question } from "@/content/learnos/types";
 import { isCorrect, rightAnswer, type Attempt } from "@/lib/learnos/model";
 import { answer } from "@/lib/learnos/store";
+import { mistakeFor } from "@/content/learnos/mistakes";
 
 /**
  * One question at a time. `silent` is for mastery checks: nothing is revealed until the end,
@@ -42,6 +43,7 @@ export default function Quiz({ questions, answers, hints, silent, levels, doneLa
   const reveal = !!saved && !silent;
   const choices = q.kind === "mc" ? q.options.map((o, i) => ({ value: String(i), text: o })) : q.kind === "tf" ? [{ value: "true", text: "True" }, { value: "false", text: "False" }] : null;
   const last = index === questions.length - 1;
+  const slip = reveal && !saved.ok && q.kind === "mc" ? mistakeFor(q.id, saved.given) : null;
   const next = () => {
     moved.current = true;
     setPick("");
@@ -80,6 +82,11 @@ export default function Quiz({ questions, answers, hints, silent, levels, doneLa
           <div className={`note rise ${saved.ok ? "good" : "bad"}`} style={{ marginTop: 12 }}>
             <strong>{saved.ok ? "Correct." : `Not yet. The answer is ${rightAnswer(q)}.`}</strong> {q.explain}
           </div>
+        )}
+        {slip && (
+          <p className="redpen rise">
+            <strong>Mistake detective:</strong> <span className="hand">{slip}</span>
+          </p>
         )}
       </div>
 
