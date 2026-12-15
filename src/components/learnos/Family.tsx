@@ -4,10 +4,13 @@ import { CONCEPTS } from "@/content/learnos/rescue";
 import { TOPICS } from "@/content/learnos/curriculum";
 import * as M from "@/lib/learnos/model";
 import { useLearn } from "@/lib/learnos/store";
+import { useCurrent } from "@/lib/account";
 import { Bar, Pill, Sample, Skeleton, useMounted } from "./ui";
 
 export function Parent() {
   const s = useLearn();
+  const me = useCurrent();
+  const first = me?.role === "learner" ? me.nick : "Aminata";
   const mounted = useMounted();
   if (!mounted) return <Skeleton />;
   const maths = M.progress(s, "maths");
@@ -17,14 +20,14 @@ export function Parent() {
   return (
     <div className="stack" style={{ maxWidth: 720, margin: "0 auto" }}>
       <div className="row between">
-        <div><h1>Aminata's learning</h1><p className="muted">A simple summary for parents and guardians.</p></div>
+        <div><h1>{first}'s learning</h1><p className="muted">A simple summary for parents and guardians.</p></div>
         <Sample>Preview · sample data</Sample>
       </div>
       <section className="card tint">
         <h2>This week</h2>
         <p style={{ marginTop: 6 }}>
-          Aminata answered {Object.keys(s.answers).length} questions, completed {s.lessons.length + s.notesRead.length} lesson{s.lessons.length + s.notesRead.length === 1 ? "" : "s"} and mastered {s.mastered.length} idea{s.mastered.length === 1 ? "" : "s"}.
-          {focus ? ` Her next focus is ${CONCEPTS[focus].short}.` : " She has finished her current rescue."}
+          {first} answered {Object.keys(s.answers).length} questions, completed {s.lessons.length + s.notesRead.length} lesson{s.lessons.length + s.notesRead.length === 1 ? "" : "s"} and mastered {s.mastered.length} idea{s.mastered.length === 1 ? "" : "s"}.
+          {focus ? ` Next focus: ${CONCEPTS[focus].short}.` : " The current rescue is finished."}
         </p>
       </section>
       <section className="card">
@@ -50,7 +53,7 @@ export function Parent() {
       </section>
       <section className="card">
         <h2>Teacher feedback (sample)</h2>
-        <p style={{ marginTop: 6 }}>“Aminata takes part well and asks good questions. A little practice at home with fractions will help.”</p>
+        <p style={{ marginTop: 6 }}>“{first} takes part well and asks good questions. A little practice at home with fractions will help.”</p>
       </section>
       <section className="card tint">
         <h2>How you can help at home</h2>

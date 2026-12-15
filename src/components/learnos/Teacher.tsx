@@ -6,17 +6,20 @@ import type { ConceptId } from "@/content/learnos/types";
 import * as M from "@/lib/learnos/model";
 import { useLearn } from "@/lib/learnos/store";
 import { toast } from "@/lib/toast";
+import { useCurrent } from "@/lib/account";
 import { supportSummary } from "./Rescue";
 import { MISTAKES, mistakeFor } from "@/content/learnos/mistakes";
 import { Bar, Glyph, Pill, Sample, Skeleton, download, initials, useMounted } from "./ui";
 
 export function TeacherHome() {
   const s = useLearn();
+  const me = useCurrent();
+  const liveName = me?.role === "learner" ? me.nick : undefined;
   const mounted = useMounted();
   const [filter, setFilter] = useState<ConceptId | "all" | "support">("support");
   if (!mounted) return <Skeleton />;
   const x = M.classSummary(s);
-  const list = M.classList(s).filter((l) => (filter === "all" ? true : filter === "support" ? l.gaps.length : l.gaps.includes(filter)));
+  const list = M.classList(s, liveName).filter((l) => (filter === "all" ? true : filter === "support" ? l.gaps.length : l.gaps.includes(filter)));
   const gaps = [...x.gaps].sort((a, b) => b.count - a.count);
   const top = gaps.slice(0, 3).filter((g) => g.count);
   const missed = [
@@ -37,9 +40,9 @@ export function TeacherHome() {
 
       {s.escalated.length > 0 && (
         <section className="card rise" role="alert" style={{ borderColor: "#d95757", background: "#fcebeb" }}>
-          <h2 style={{ color: "#a83434" }}>Aminata needs your help with {s.escalated.map((c) => CONCEPTS[c].short).join(", ")}</h2>
+          <h2 style={{ color: "#a83434" }}>{liveName ?? "Aminata"} needs your help with {s.escalated.map((c) => CONCEPTS[c].short).join(", ")}</h2>
           <p className="small" style={{ margin: "4px 0 10px" }}>Two mastery checks were not passed on this device.</p>
-          <Link className="btn" href="/learnos/teacher/aminata-kamara">Open her support summary</Link>
+          <Link className="btn" href="/learnos/teacher/aminata-kamara">Open the support summary</Link>
         </section>
       )}
 
@@ -141,9 +144,10 @@ export function TeacherHome() {
 
 export function LearnerProfile({ id }: { id: string }) {
   const s = useLearn();
+  const me = useCurrent();
   const mounted = useMounted();
   if (!mounted) return <Skeleton />;
-  const l = M.classList(s).find((v) => v.id === id)!;
+  const l = M.classList(s, me?.role === "learner" ? me.nick : undefined).find((v) => v.id === id)!;
   const focus = s.escalated[0] ?? l.gaps[0];
   const sum = l.live && focus ? supportSummary(s, focus) : null;
   const report = [`LearnOS learner summary (sample demonstration data): ${l.name}`, `Gaps: ${l.gaps.map((c) => CONCEPTS[c].name).join(", ") || "none"}`, `Maths ${l.maths}% · English ${l.english}% · Lessons ${l.lessons}`, ...(sum ? ["", "Activities:", ...sum.activities] : []), "", focus ? `Suggested support: ${CONCEPTS[focus].teacherTip}` : "Keep stretching with harder questions."].join("\n");

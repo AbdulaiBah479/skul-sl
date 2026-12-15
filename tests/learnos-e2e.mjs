@@ -93,7 +93,7 @@ ok(await has("Learning Gaps Across Your Classroom"), "the teacher sees class gap
 await shot("08-teacher");
 await page.getByRole("button", { name: /Negative numbers/ }).first().click();
 ok(await has("6 shown with a gap in negative numbers"), "choosing a gap lists its 6 learners");
-await page.getByRole("link", { name: "Open her support summary" }).click();
+await page.getByRole("link", { name: "Open the support summary" }).click();
 ok(await has("Activities completed"), "the learner profile shows her activity");
 await shot("09-learner-profile");
 
@@ -153,7 +153,8 @@ const field = (label) => page.getByLabel(label);
 await field("Nickname (not your full name)").fill("Sia");
 await field("4-digit PIN (optional)").fill("1234");
 await click("Create my account");
-ok(await has("Welcome back, Sia"), "a new learner lands on a dashboard with their name");
+ok(await has("Welcome, Sia"), "a new learner is welcomed by name, not as a returning one");
+ok(!(await has("Aminata")), "a new learner does not see the sample learner's name");
 await go("/learnos/account");
 await click("Log out");
 await page.getByRole("button", { name: "Teacher", exact: true }).click();
@@ -168,7 +169,7 @@ await click("Log in as Sia");
 ok(await has("That PIN is not right"), "a wrong PIN is refused");
 await field("PIN for Sia").fill("1234");
 await click("Log in as Sia");
-ok(await has("Welcome back, Sia"), "the right PIN logs in");
+ok(await has("Welcome, Sia"), "the right PIN logs in");
 
 // school library: a teacher uploads, a learner can read
 await go("/learnos/account");

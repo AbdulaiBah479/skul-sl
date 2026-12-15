@@ -15,6 +15,7 @@ export default function Dashboard() {
   if (!mounted) return <Skeleton />;
 
   const name = me?.role === "learner" ? me.nick : "Aminata Kamara";
+  const returning = Object.keys(s.answers).length > 0 || s.lessons.length > 0;
   const step = M.nextStep(s);
   const all = M.progress(s);
   const status = (id: string) => M.topicStatus(s, TOPICS.find((t) => t.id === id)!);
@@ -46,7 +47,7 @@ export default function Dashboard() {
         <div className="row">
           <span className="avatar" aria-hidden="true">{initials(name)}</span>
           <div>
-            <h1>Welcome back, {name.split(" ")[0]}</h1>
+            <h1>{returning ? "Welcome back" : "Welcome"}, {name.split(" ")[0]}</h1>
             <p className="muted small">JSS3 · No learner left behind. No learning gap left undiscovered.</p>
           </div>
         </div>

@@ -66,6 +66,9 @@ export function Ring({ value, label, size = 92 }: { value: number; label: string
 
 export const Sample = ({ children = "Sample demonstration data" }: { children?: React.ReactNode }) => <span className="pill plain">{children}</span>;
 
+/** The learner the screens are about: the signed-in learner, otherwise the sample learner. */
+export const SAMPLE_LEARNER = "Aminata Kamara";
+
 export const initials = (name: string) => name.split(" ").map((w) => w[0]).slice(0, 2).join("");
 
 /** Saved progress lives in the browser, so screens wait for it and show a skeleton for that instant. */

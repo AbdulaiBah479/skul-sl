@@ -178,13 +178,13 @@ const ON_TRACK = [
   "Musa Sillah", "Ramatu Deen", "Sallay Vandi", "Samuel George", "Umu Kallon", "Yusufu Swaray",
 ];
 
-export function classList(s: State): Learner[] {
+export function classList(s: State, liveName?: string): Learner[] {
   const support = SUPPORT.map(([name, gaps], i): Learner => {
     const l: Learner = { id: name.toLowerCase().replace(/\s+/g, "-"), name, gaps, maths: 38 + ((i * 7) % 19), english: 55 + ((i * 11) % 30), lessons: 3 + (i % 5) };
     if (i > 0) return l;
     // The first learner is the demonstration learner: her row follows what happens on this device.
     const live = diagnosed(s) ? queue(s).filter((c) => c === "algebra" || finding(s, c) !== "secure") : l.gaps.filter((c) => !s.mastered.includes(c));
-    return { ...l, live: true, gaps: live, maths: progress(s, "maths").pct, english: progress(s, "english").pct, lessons: l.lessons + s.lessons.length + s.notesRead.length };
+    return { ...l, name: liveName ?? l.name, live: true, gaps: live, maths: progress(s, "maths").pct, english: progress(s, "english").pct, lessons: l.lessons + s.lessons.length + s.notesRead.length };
   });
   const rest = ON_TRACK.map((name, i): Learner => ({ id: name.toLowerCase().replace(/\s+/g, "-"), name, gaps: [], maths: 62 + ((i * 5) % 33), english: 60 + ((i * 7) % 35), lessons: 6 + (i % 6) }));
   return [...support, ...rest];

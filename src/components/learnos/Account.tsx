@@ -5,6 +5,7 @@ import { useState } from "react";
 import { createAccount, deleteAccount, logIn, logOut, useAccounts, useCurrent, type Account } from "@/lib/account";
 import { ROLES, type Role } from "@/lib/accountRules";
 import { toast } from "@/lib/toast";
+import { forgetLearner } from "@/lib/learnos/store";
 import { Skeleton, initials, useMounted } from "./ui";
 
 /** Where each kind of account starts. */
@@ -60,7 +61,7 @@ function SignedIn({ me }: { me: Account }) {
         <Link className="btn" href={HOME[me.role].href}>{HOME[me.role].label}</Link>
         <button className="btn ghost" onClick={() => { logOut(); toast("Logged out."); }}>Log out</button>
         {sure ? (
-          <button className="btn ghost" style={{ color: "#a83434" }} onClick={() => { deleteAccount(me.id); toast("Account deleted from this device.", "info"); }}>Yes, delete it</button>
+          <button className="btn ghost" style={{ color: "#a83434" }} onClick={() => { forgetLearner(me.id); deleteAccount(me.id); toast("Account deleted from this device.", "info"); }}>Yes, delete it</button>
         ) : (
           <button className="btn ghost" onClick={() => setSure(true)}>Delete account</button>
         )}
@@ -91,6 +92,7 @@ function Create({ accounts }: { accounts: Account[] }) {
         <div className="seg" role="group" aria-labelledby="role-label">
           {ROLES.map((r) => <button type="button" key={r.id} aria-pressed={role === r.id} onClick={() => setRole(r.id)}>{r.label}</button>)}
         </div>
+        <p className="small muted" style={{ marginTop: 6 }}>{ROLES.find((r) => r.id === role)!.blurb}</p>
       </div>
       <label className="small" style={{ fontWeight: 650 }}>Nickname (not your full name)
         <input className="input" value={nick} onChange={(e) => { setNick(e.target.value); setError(""); }} autoComplete="off" maxLength={30} />
@@ -144,6 +146,13 @@ function LoginRow({ account }: { account: Account }) {
         </div>
       </div>
       {error && <p className="note bad" role="alert" style={{ marginTop: 10 }}>{error}</p>}
+      {account.pin && (
+        <details style={{ marginTop: 10 }}>
+          <summary className="small" style={{ cursor: "pointer" }}>Forgot your PIN?</summary>
+          <p className="small muted" style={{ margin: "6px 0" }}>Accounts live only on this device, so a PIN cannot be emailed. You can remove this account and create it again. Its progress will be deleted.</p>
+          <button type="button" className="btn ghost" onClick={() => { forgetLearner(account.id); deleteAccount(account.id); toast("Account removed. You can create it again.", "info"); }}>Remove this account</button>
+        </details>
+      )}
     </form>
   );
 }
