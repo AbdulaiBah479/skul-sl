@@ -170,8 +170,23 @@ await field("PIN for Sia").fill("1234");
 await click("Log in as Sia");
 ok(await has("Welcome back, Sia"), "the right PIN logs in");
 
+// school library: a teacher uploads, a learner can read
+await go("/learnos/account");
+await click("Log out");
+await page.getByRole("group", { name: "Create an account or log in" }).getByRole("button", { name: "Log in" }).click();
+await click("Log in as Mr Cole");
+await page.getByRole("heading", { name: "Teacher dashboard" }).waitFor();
+await go("/learnos/school");
+await page.getByLabel("Title").fill("Fractions revision");
+await page.getByLabel(/^File/).setInputFiles({ name: "fractions.txt", mimeType: "text/plain", buffer: Buffer.from("Halves and quarters") });
+await click("Add to library");
+ok(await has("Fractions revision"), "a teacher's upload appears in the library");
+await page.reload({ waitUntil: "networkidle" });
+const [got] = await Promise.all([page.waitForEvent("download"), click("Download")]);
+ok(got.suggestedFilename() === "fractions.txt", "the uploaded file is kept and downloads");
+
 await page.setViewportSize({ width: 390, height: 844 });
-for (const p of ["/learnos", "/learnos/account", "/learnos/rescue", "/learnos/curriculum", "/learnos/teacher", "/learnos/intelligence", "/learnos/teacher/aminata-kamara", "/learnos/assess"]) {
+for (const p of ["/learnos", "/learnos/account", "/learnos/school", "/learnos/rescue", "/learnos/curriculum", "/learnos/teacher", "/learnos/intelligence", "/learnos/teacher/aminata-kamara", "/learnos/assess"]) {
   await go(p);
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   ok(wide <= 0, `no sideways scrolling on a phone: ${p}${wide > 0 ? ` (+${wide}px)` : ""}`);

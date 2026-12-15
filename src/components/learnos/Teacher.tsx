@@ -49,6 +49,8 @@ export function TeacherHome() {
         <p className="muted small">Suggested this week: a 20-minute small group on {top[0] ? CONCEPTS[top[0].concept].short : "algebra"} before the next algebra lesson.</p>
       </section>
 
+      <Link className="btn" href="/learnos/school">Upload notes and open the school library</Link>
+
       <div className="grid g4">
         {[
           { k: "Learners enrolled", v: x.total },

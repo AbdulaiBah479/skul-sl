@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { CONCEPTS } from "@/content/learnos/rescue";
 import { TOPICS } from "@/content/learnos/curriculum";
 import * as M from "@/lib/learnos/model";
@@ -90,6 +91,7 @@ export function Admin() {
           </table>
         </div>
       </section>
+      <Link className="btn" href="/learnos/school">School notes and library</Link>
       <section className="card tint">
         <h2>For shared and low-data settings</h2>
         <ul className="small stack" style={{ gap: 4, marginTop: 8 }}>

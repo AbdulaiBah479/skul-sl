@@ -2,8 +2,8 @@
 //  • /_next/static and icons: cache-first (they never change for a given URL)
 //  • pages: network-first, falling back to the last saved copy, then to /offline
 //  • never cached: /api/ (the AI tutor and anything personal) and /version (the "new version" check)
-const CACHE = "skul-v11";
-const SHELL = ["/", "/offline", "/offline.html", "/learn", "/practice", "/tools", "/flashcards", "/library", "/explore", "/courses", "/more", "/lis", "/lis/diagnostic", "/lis/profile", "/lis/map", "/lis/habits", "/lis/plan", "/lis/mock", "/lis/work", "/lis/school", "/lis/visual", "/lis/demo", "/lis/head", "/lis/report", "/account", "/notes", "/icon.svg", "/learnos", "/learnos/curriculum", "/learnos/rescue", "/learnos/assess", "/learnos/assess/maths-check", "/learnos/assess/english-check", "/learnos/intelligence", "/learnos/teacher", "/learnos/parent", "/learnos/admin", "/learnos/account"];
+const CACHE = "skul-v12";
+const SHELL = ["/", "/offline", "/offline.html", "/learn", "/practice", "/tools", "/flashcards", "/library", "/explore", "/courses", "/more", "/lis", "/lis/diagnostic", "/lis/profile", "/lis/map", "/lis/habits", "/lis/plan", "/lis/mock", "/lis/work", "/lis/school", "/lis/visual", "/lis/demo", "/lis/head", "/lis/report", "/account", "/notes", "/icon.svg", "/learnos", "/learnos/curriculum", "/learnos/rescue", "/learnos/assess", "/learnos/assess/maths-check", "/learnos/assess/english-check", "/learnos/intelligence", "/learnos/teacher", "/learnos/parent", "/learnos/admin", "/learnos/account", "/learnos/school"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
